@@ -1,0 +1,1978 @@
+[
+  {
+    "id": "GL-01",
+    "title": "Komposisi portofolio listing",
+    "title_en": "Listing portfolio composition",
+    "topic": "Portfolio Listing",
+    "topic_en": "Listing Portfolio",
+    "difficulty": "Beginner",
+    "business_question": "Berapa total listing dan bagaimana komposisinya berdasarkan `status`, `property_type`, kota, dan provinsi?",
+    "business_question_en": "How many listings are there, and how are they distributed by status, property type, city, and province?",
+    "required_tables": [
+      "listings"
+    ],
+    "analytical_grain": "Satu baris per kategori dan satu total.",
+    "analytical_grain_en": "One row per category plus one total.",
+    "expected_output": [
+      "dimension",
+      "category",
+      "listing_count"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. Gunakan dimension: total, status, property_type, city, province; kategori total = all.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. Use dimension: total, status, property_type, city, province; total category = all.",
+    "source": "business_questions.md #1",
+    "source_question_number": 1
+  },
+  {
+    "id": "GL-02",
+    "title": "Sold rate keseluruhan dan per tipe",
+    "title_en": "Overall and property-type sold rates",
+    "topic": "Portfolio Listing",
+    "topic_en": "Listing Portfolio",
+    "difficulty": "Intermediate",
+    "business_question": "Berapa **sold rate** keseluruhan dan bagaimana perbedaannya antar property type?",
+    "business_question_en": "What is the overall sold rate, and how does it differ by property type?",
+    "required_tables": [
+      "listings"
+    ],
+    "analytical_grain": "Satu baris per tipe properti.",
+    "analytical_grain_en": "One row per property type.",
+    "expected_output": [
+      "property_type",
+      "listing_count",
+      "sold_count",
+      "sold_rate_pct"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. Denominator: semua listing pada kelompok; total memakai all.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. Denominator: all listings in each group; label total all.",
+    "source": "business_questions.md #2",
+    "source_question_number": 2
+  },
+  {
+    "id": "GL-03",
+    "title": "Kecepatan penjualan properti",
+    "title_en": "Property sale speed",
+    "topic": "Portfolio Listing",
+    "topic_en": "Listing Portfolio",
+    "difficulty": "Intermediate",
+    "business_question": "Property type mana yang paling cepat terjual berdasarkan median `days_on_market`?",
+    "business_question_en": "Which property types sell fastest by median days on market?",
+    "required_tables": [
+      "listings"
+    ],
+    "analytical_grain": "Satu baris per tipe properti.",
+    "analytical_grain_en": "One row per property type.",
+    "expected_output": [
+      "property_type",
+      "sold_count",
+      "median_dom"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. Hanya listing sold.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. Only sold listings.",
+    "source": "business_questions.md #3",
+    "source_question_number": 3
+  },
+  {
+    "id": "GL-04",
+    "title": "Lokasi dengan listing aktif terbanyak",
+    "title_en": "Locations with the most active listings",
+    "topic": "Portfolio Listing",
+    "topic_en": "Listing Portfolio",
+    "difficulty": "Beginner",
+    "business_question": "Kota/provinsi mana yang memiliki listing aktif paling banyak?",
+    "business_question_en": "Which cities and provinces have the most active listings?",
+    "required_tables": [
+      "listings"
+    ],
+    "analytical_grain": "Satu baris per kota atau provinsi.",
+    "analytical_grain_en": "One row per city or province.",
+    "expected_output": [
+      "dimension",
+      "category",
+      "active_count"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. ",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. ",
+    "source": "business_questions.md #4",
+    "source_question_number": 4
+  },
+  {
+    "id": "GL-05",
+    "title": "Segmen dengan penjualan rendah",
+    "title_en": "Segments with low sold rates",
+    "topic": "Portfolio Listing",
+    "topic_en": "Listing Portfolio",
+    "difficulty": "Intermediate",
+    "business_question": "Apakah ada segmen dengan banyak listing tetapi sold rate rendah?",
+    "business_question_en": "Are there segments with many listings but a low sold rate?",
+    "required_tables": [
+      "listings"
+    ],
+    "analytical_grain": "Satu baris per kota × tipe properti.",
+    "analytical_grain_en": "One row per city × property type.",
+    "expected_output": [
+      "city",
+      "property_type",
+      "listing_count",
+      "sold_rate_pct"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. Banyak = ≥10 listing; rendah = sold rate <50%.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. Many = at least 10 listings; low = sold rate below 50%.",
+    "source": "business_questions.md #5",
+    "source_question_number": 5
+  },
+  {
+    "id": "GL-06",
+    "title": "Distribusi harga dan luas",
+    "title_en": "Price and area distributions",
+    "topic": "Portfolio Listing",
+    "topic_en": "Listing Portfolio",
+    "difficulty": "Intermediate",
+    "business_question": "Bagaimana distribusi harga penawaran (`asking_price_idr`) dan ukuran properti (`size_sqm`, `land_area_sqm`)?",
+    "business_question_en": "How are asking prices, building sizes, and land areas distributed?",
+    "required_tables": [
+      "listings"
+    ],
+    "analytical_grain": "Satu baris per metrik.",
+    "analytical_grain_en": "One row per metric.",
+    "expected_output": [
+      "metric",
+      "non_null_count",
+      "null_count",
+      "minimum",
+      "p25",
+      "median",
+      "p75",
+      "maximum"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. NULL dikecualikan dari persentil dan dilaporkan terpisah.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. Exclude NULL from percentiles and report its count.",
+    "source": "business_questions.md #6",
+    "source_question_number": 6
+  },
+  {
+    "id": "GL-07",
+    "title": "Karakteristik properti dan lama di pasar",
+    "title_en": "Property characteristics and time on market",
+    "topic": "Portfolio Listing",
+    "topic_en": "Listing Portfolio",
+    "difficulty": "Advanced",
+    "business_question": "Apakah harga penawaran, luas, jumlah kamar, dan tipe properti berkaitan dengan lama listing di pasar?",
+    "business_question_en": "Are price, size, bedroom count, and property type associated with time on market?",
+    "required_tables": [
+      "listings"
+    ],
+    "analytical_grain": "Satu baris per tipe properti.",
+    "analytical_grain_en": "One row per property type.",
+    "expected_output": [
+      "property_type",
+      "listing_count",
+      "price_dom_corr",
+      "size_dom_corr",
+      "bedrooms_dom_corr",
+      "median_dom"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. Gunakan korelasi Pearson per tipe, seluruh status; hubungan bukan sebab-akibat.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. Use Pearson correlations by type across all statuses; association is not causation.",
+    "source": "business_questions.md #7",
+    "source_question_number": 7
+  },
+  {
+    "id": "GL-08",
+    "title": "Listing aktif yang perlu perhatian",
+    "title_en": "Active listings needing attention",
+    "topic": "Portfolio Listing",
+    "topic_en": "Listing Portfolio",
+    "difficulty": "Intermediate",
+    "business_question": "Listing aktif mana yang memiliki `days_on_market` tinggi dan perlu mendapat perhatian?",
+    "business_question_en": "Which active listings have high days on market and need attention?",
+    "required_tables": [
+      "listings"
+    ],
+    "analytical_grain": "Satu baris per listing.",
+    "analytical_grain_en": "One row per listing.",
+    "expected_output": [
+      "listing_id",
+      "city",
+      "property_type",
+      "days_on_market",
+      "asking_price_idr"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. Tinggi berarti di atas persentil 75 listing aktif.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. High means above the 75th percentile of active listings.",
+    "source": "business_questions.md #8",
+    "source_question_number": 8
+  },
+  {
+    "id": "GL-09",
+    "title": "Ringkasan nilai transaksi",
+    "title_en": "Transaction value summary",
+    "topic": "Sales & Transaction",
+    "topic_en": "Sales & Transactions",
+    "difficulty": "Beginner",
+    "business_question": "Berapa total nilai transaksi, jumlah transaksi, average transaction value, dan median transaction value?",
+    "business_question_en": "What are total sales value, transaction count, average value, and median value?",
+    "required_tables": [
+      "transactions"
+    ],
+    "analytical_grain": "Satu baris ringkasan.",
+    "analytical_grain_en": "One summary row.",
+    "expected_output": [
+      "transaction_count",
+      "sales_value_idr",
+      "average_value_idr",
+      "median_value_idr"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. ",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. ",
+    "source": "business_questions.md #9",
+    "source_question_number": 9
+  },
+  {
+    "id": "GL-10",
+    "title": "Tren penjualan lintas periode",
+    "title_en": "Sales trends across periods",
+    "topic": "Sales & Transaction",
+    "topic_en": "Sales & Transactions",
+    "difficulty": "Intermediate",
+    "business_question": "Bagaimana tren jumlah transaksi dan sales value per bulan/kuartal/tahun?",
+    "business_question_en": "How do transaction count and sales value trend monthly, quarterly, and yearly?",
+    "required_tables": [
+      "transactions"
+    ],
+    "analytical_grain": "Satu baris per jenis periode dan tanggal awal.",
+    "analytical_grain_en": "One row per period type and starting date.",
+    "expected_output": [
+      "period_type",
+      "period_start",
+      "transaction_count",
+      "sales_value_idr"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. Gunakan transaction_date; sertakan hanya periode bertransaksi.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. Use transaction_date; include only periods with transactions.",
+    "source": "business_questions.md #10",
+    "source_question_number": 10
+  },
+  {
+    "id": "GL-11",
+    "title": "Nilai penjualan menurut tipe",
+    "title_en": "Sales by property type",
+    "topic": "Sales & Transaction",
+    "topic_en": "Sales & Transactions",
+    "difficulty": "Beginner",
+    "business_question": "Property type mana yang menghasilkan sales value terbesar?",
+    "business_question_en": "Which property types generate the largest sales value?",
+    "required_tables": [
+      "listings",
+      "transactions"
+    ],
+    "analytical_grain": "Satu baris per tipe properti.",
+    "analytical_grain_en": "One row per property type.",
+    "expected_output": [
+      "property_type",
+      "transaction_count",
+      "sales_value_idr"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. ",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. ",
+    "source": "business_questions.md #11",
+    "source_question_number": 11
+  },
+  {
+    "id": "GL-12",
+    "title": "Kontribusi penjualan lokasi",
+    "title_en": "Geographic sales contribution",
+    "topic": "Sales & Transaction",
+    "topic_en": "Sales & Transactions",
+    "difficulty": "Intermediate",
+    "business_question": "Kota/provinsi mana yang memberikan kontribusi sales value terbesar?",
+    "business_question_en": "Which cities and provinces contribute the most sales value?",
+    "required_tables": [
+      "listings",
+      "transactions"
+    ],
+    "analytical_grain": "Satu baris per kota atau provinsi.",
+    "analytical_grain_en": "One row per city or province.",
+    "expected_output": [
+      "dimension",
+      "category",
+      "sales_value_idr",
+      "share_pct"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. ",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. ",
+    "source": "business_questions.md #12",
+    "source_question_number": 12
+  },
+  {
+    "id": "GL-13",
+    "title": "Selisih harga jual dan penawaran",
+    "title_en": "Sale versus asking price",
+    "topic": "Sales & Transaction",
+    "topic_en": "Sales & Transactions",
+    "difficulty": "Intermediate",
+    "business_question": "Berapa rata-rata dan median perbedaan harga jual terhadap harga penawaran?",
+    "business_question_en": "What are the mean and median gaps between sale and asking prices?",
+    "required_tables": [
+      "listings",
+      "transactions"
+    ],
+    "analytical_grain": "Satu baris ringkasan.",
+    "analytical_grain_en": "One summary row.",
+    "expected_output": [
+      "mean_gap_idr",
+      "median_gap_idr",
+      "mean_gap_pct",
+      "median_gap_pct"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. Gap = jual − penawaran; persentase memakai harga penawaran.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. Gap = sale minus asking; percentage denominator is asking price.",
+    "source": "business_questions.md #13",
+    "source_question_number": 13
+  },
+  {
+    "id": "GL-14",
+    "title": "Diskon terbesar per segmen",
+    "title_en": "Largest discounts by segment",
+    "topic": "Sales & Transaction",
+    "topic_en": "Sales & Transactions",
+    "difficulty": "Intermediate",
+    "business_question": "Pada segmen mana diskon terhadap asking price paling besar?",
+    "business_question_en": "Which segments have the largest discounts relative to asking price?",
+    "required_tables": [
+      "listings",
+      "transactions"
+    ],
+    "analytical_grain": "Satu baris per kota × tipe properti.",
+    "analytical_grain_en": "One row per city × property type.",
+    "expected_output": [
+      "city",
+      "property_type",
+      "transaction_count",
+      "average_discount_pct"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. Minimal 5 transaksi; diskon positif jika jual di bawah penawaran.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. At least 5 transactions; discount is positive when sale is below asking.",
+    "source": "business_questions.md #14",
+    "source_question_number": 14
+  },
+  {
+    "id": "GL-15",
+    "title": "Harga dan durasi pemasaran",
+    "title_en": "Price and marketing duration",
+    "topic": "Sales & Transaction",
+    "topic_en": "Sales & Transactions",
+    "difficulty": "Intermediate",
+    "business_question": "Apakah listing dengan harga lebih tinggi cenderung memiliki days on market lebih panjang?",
+    "business_question_en": "Do higher-priced listings tend to stay on the market longer?",
+    "required_tables": [
+      "listings"
+    ],
+    "analytical_grain": "Satu baris ringkasan.",
+    "analytical_grain_en": "One summary row.",
+    "expected_output": [
+      "listing_count",
+      "price_dom_corr"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. Korelasi Pearson seluruh listing; bukan kausalitas.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. Pearson correlation across all listings; not causality.",
+    "source": "business_questions.md #15",
+    "source_question_number": 15
+  },
+  {
+    "id": "GL-16",
+    "title": "Metode pembayaran",
+    "title_en": "Payment methods",
+    "topic": "Sales & Transaction",
+    "topic_en": "Sales & Transactions",
+    "difficulty": "Beginner",
+    "business_question": "Metode pembayaran (`Tunai`, `KPR`, `KPA`, `Bertahap`) mana yang paling banyak digunakan dan bagaimana nilai transaksinya?",
+    "business_question_en": "Which payment methods are used most, and what are their transaction values?",
+    "required_tables": [
+      "transactions"
+    ],
+    "analytical_grain": "Satu baris per metode pembayaran.",
+    "analytical_grain_en": "One row per payment method.",
+    "expected_output": [
+      "payment_method",
+      "transaction_count",
+      "sales_value_idr",
+      "average_value_idr"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. ",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. ",
+    "source": "business_questions.md #16",
+    "source_question_number": 16
+  },
+  {
+    "id": "GL-17",
+    "title": "Distribusi tingkat dan nilai komisi",
+    "title_en": "Commission rate and value distribution",
+    "topic": "Sales & Transaction",
+    "topic_en": "Sales & Transactions",
+    "difficulty": "Intermediate",
+    "business_question": "Bagaimana distribusi `commission_rate` dan total `commission_amount_idr`?",
+    "business_question_en": "What is the distribution of commission rates and the total commission amount?",
+    "required_tables": [
+      "transactions"
+    ],
+    "analytical_grain": "Satu baris ringkasan.",
+    "analytical_grain_en": "One summary row.",
+    "expected_output": [
+      "transaction_count",
+      "min_rate",
+      "mean_rate",
+      "median_rate",
+      "max_rate",
+      "commission_idr"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. Tingkat komisi: 4 desimal, bukan persen.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. Commission rates: 4 decimal places, not percentages.",
+    "source": "business_questions.md #17",
+    "source_question_number": 17
+  },
+  {
+    "id": "GL-18",
+    "title": "Perbandingan komisi lintas dimensi",
+    "title_en": "Commission comparisons across dimensions",
+    "topic": "Sales & Transaction",
+    "topic_en": "Sales & Transactions",
+    "difficulty": "Intermediate",
+    "business_question": "Apakah tingkat komisi berbeda menurut agen, property type, kota, atau periode?",
+    "business_question_en": "Do commission rates differ by agent, property type, city, or period?",
+    "required_tables": [
+      "listings",
+      "transactions"
+    ],
+    "analytical_grain": "Satu baris per kategori dimensi.",
+    "analytical_grain_en": "One row per dimension category.",
+    "expected_output": [
+      "dimension",
+      "category",
+      "transaction_count",
+      "mean_rate",
+      "commission_idr"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. Periode bulanan; mean_rate 4 desimal.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. Monthly periods; mean_rate to 4 decimal places.",
+    "source": "business_questions.md #18",
+    "source_question_number": 18
+  },
+  {
+    "id": "GL-19",
+    "title": "Distribusi outcome inquiry",
+    "title_en": "Inquiry outcome distribution",
+    "topic": "Inquiry Funnel",
+    "topic_en": "Inquiry Funnel",
+    "difficulty": "Beginner",
+    "business_question": "Berapa jumlah inquiry dan bagaimana distribusi `outcome`?",
+    "business_question_en": "How many inquiries are there, and how are their outcomes distributed?",
+    "required_tables": [
+      "inquiries"
+    ],
+    "analytical_grain": "Satu baris per outcome dan total.",
+    "analytical_grain_en": "One row per outcome plus total.",
+    "expected_output": [
+      "outcome",
+      "inquiry_count",
+      "share_pct"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. Total memakai all.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. Label total all.",
+    "source": "business_questions.md #19",
+    "source_question_number": 19
+  },
+  {
+    "id": "GL-20",
+    "title": "Funnel berdasarkan outcome tercatat",
+    "title_en": "Funnel of recorded outcomes",
+    "topic": "Inquiry Funnel",
+    "topic_en": "Inquiry Funnel",
+    "difficulty": "Intermediate",
+    "business_question": "Bagaimana funnel dari `info_sent` → `viewing_scheduled` → `offer_made` → `deal_closed` berdasarkan definisi event yang tersedia?",
+    "business_question_en": "How does the info_sent → viewing_scheduled → offer_made → deal_closed funnel look given the available event definitions?",
+    "required_tables": [
+      "inquiries"
+    ],
+    "analytical_grain": "Satu baris per empat outcome funnel.",
+    "analytical_grain_en": "One row per each of four funnel outcomes.",
+    "expected_output": [
+      "stage_order",
+      "outcome",
+      "inquiry_count",
+      "share_all_inquiries_pct"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. Outcome adalah snapshot terpisah, bukan riwayat transisi. Denominator termasuk no_response.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. Outcomes are separate snapshots, not transition histories. Denominator includes no_response.",
+    "source": "business_questions.md #20",
+    "source_question_number": 20
+  },
+  {
+    "id": "GL-21",
+    "title": "Proporsi inquiry deal closed",
+    "title_en": "Inquiry deal-closed proportion",
+    "topic": "Inquiry Funnel",
+    "topic_en": "Inquiry Funnel",
+    "difficulty": "Beginner",
+    "business_question": "Berapa proporsi inquiry yang berakhir `deal_closed`? Nyatakan denominator secara eksplisit.",
+    "business_question_en": "What proportion of all inquiries end in deal_closed? State the denominator explicitly.",
+    "required_tables": [
+      "inquiries"
+    ],
+    "analytical_grain": "Satu baris ringkasan.",
+    "analytical_grain_en": "One summary row.",
+    "expected_output": [
+      "total_inquiries",
+      "closed_inquiries",
+      "deal_rate_pct"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. Denominator = seluruh inquiry, bukan listing atau transaksi.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. Denominator = all inquiries, not listings or transactions.",
+    "source": "business_questions.md #21",
+    "source_question_number": 21
+  },
+  {
+    "id": "GL-22",
+    "title": "Outcome menurut kanal kontak",
+    "title_en": "Outcomes by contact channel",
+    "topic": "Inquiry Funnel",
+    "topic_en": "Inquiry Funnel",
+    "difficulty": "Intermediate",
+    "business_question": "Contact method mana (`WhatsApp`, `Telepon`, `Email`, `Walk-in`) yang memiliki outcome paling baik?",
+    "business_question_en": "Which contact methods have the strongest outcomes?",
+    "required_tables": [
+      "inquiries"
+    ],
+    "analytical_grain": "Satu baris per metode kontak.",
+    "analytical_grain_en": "One row per contact method.",
+    "expected_output": [
+      "contact_method",
+      "inquiry_count",
+      "closed_count",
+      "deal_rate_pct"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. ",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. ",
+    "source": "business_questions.md #22",
+    "source_question_number": 22
+  },
+  {
+    "id": "GL-23",
+    "title": "Waktu respons dan outcome",
+    "title_en": "Response time and outcomes",
+    "topic": "Inquiry Funnel",
+    "topic_en": "Inquiry Funnel",
+    "difficulty": "Intermediate",
+    "business_question": "Bagaimana `response_time_hours` berhubungan dengan outcome inquiry?",
+    "business_question_en": "How is response time associated with inquiry outcomes?",
+    "required_tables": [
+      "inquiries"
+    ],
+    "analytical_grain": "Satu baris per outcome.",
+    "analytical_grain_en": "One row per outcome.",
+    "expected_output": [
+      "outcome",
+      "inquiry_count",
+      "mean_response_hours",
+      "median_response_hours"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. Asosiasi deskriptif, tidak membuktikan kausalitas.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. Descriptive association does not establish causality.",
+    "source": "business_questions.md #23",
+    "source_question_number": 23
+  },
+  {
+    "id": "GL-24",
+    "title": "Median respons: deal versus tanpa respons",
+    "title_en": "Median response: closed versus unanswered",
+    "topic": "Inquiry Funnel",
+    "topic_en": "Inquiry Funnel",
+    "difficulty": "Intermediate",
+    "business_question": "Berapa median response time untuk inquiry yang `deal_closed` dibanding `no_response`?",
+    "business_question_en": "What is median response time for deal_closed versus no_response inquiries?",
+    "required_tables": [
+      "inquiries"
+    ],
+    "analytical_grain": "Dua baris, satu per outcome.",
+    "analytical_grain_en": "Two rows, one per outcome.",
+    "expected_output": [
+      "outcome",
+      "inquiry_count",
+      "median_response_hours"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. ",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. ",
+    "source": "business_questions.md #24",
+    "source_question_number": 24
+  },
+  {
+    "id": "GL-25",
+    "title": "Agen dengan volume dan outcome kuat",
+    "title_en": "Agents with strong volume and outcomes",
+    "topic": "Inquiry Funnel",
+    "topic_en": "Inquiry Funnel",
+    "difficulty": "Intermediate",
+    "business_question": "Agen mana yang memiliki volume inquiry tinggi sekaligus outcome yang kuat?",
+    "business_question_en": "Which agents combine high inquiry volume with strong outcomes?",
+    "required_tables": [
+      "agents",
+      "listings",
+      "inquiries",
+      "transactions"
+    ],
+    "analytical_grain": "Satu baris per agen.",
+    "analytical_grain_en": "One row per agent.",
+    "expected_output": [
+      "agent_id",
+      "name",
+      "inquiry_count",
+      "deal_count",
+      "deal_rate_pct"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. Volume tinggi ≥20; deal rate minimal sama dengan keseluruhan.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. High volume ≥20; deal rate at least the overall rate.",
+    "source": "business_questions.md #25",
+    "source_question_number": 25
+  },
+  {
+    "id": "GL-26",
+    "title": "Agen dengan respons lambat",
+    "title_en": "Agents with slow responses",
+    "topic": "Inquiry Funnel",
+    "topic_en": "Inquiry Funnel",
+    "difficulty": "Intermediate",
+    "business_question": "Apakah ada agen dengan response time tinggi dan outcome inquiry relatif rendah?",
+    "business_question_en": "Are there agents with high response times and relatively weak inquiry outcomes?",
+    "required_tables": [
+      "agents",
+      "listings",
+      "inquiries",
+      "transactions"
+    ],
+    "analytical_grain": "Satu baris per agen.",
+    "analytical_grain_en": "One row per agent.",
+    "expected_output": [
+      "agent_id",
+      "name",
+      "inquiry_count",
+      "mean_response_hours",
+      "deal_rate_pct"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. Minimal 5 inquiry; respons di atas rata-rata global dan deal rate di bawah global.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. At least 5 inquiries; response above global mean and deal rate below global rate.",
+    "source": "business_questions.md #26",
+    "source_question_number": 26
+  },
+  {
+    "id": "GL-27",
+    "title": "Tren inquiry dan deal",
+    "title_en": "Inquiry and deal trends",
+    "topic": "Inquiry Funnel",
+    "topic_en": "Inquiry Funnel",
+    "difficulty": "Beginner",
+    "business_question": "Bagaimana tren inquiry dan deal closed dari waktu ke waktu?",
+    "business_question_en": "How do inquiries and closed deals trend over time?",
+    "required_tables": [
+      "inquiries"
+    ],
+    "analytical_grain": "Satu baris per bulan inquiry.",
+    "analytical_grain_en": "One row per inquiry month.",
+    "expected_output": [
+      "month",
+      "inquiry_count",
+      "closed_count",
+      "deal_rate_pct"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. ",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. ",
+    "source": "business_questions.md #27",
+    "source_question_number": 27
+  },
+  {
+    "id": "GL-28",
+    "title": "Ranking kinerja agen",
+    "title_en": "Agent performance rankings",
+    "topic": "Kinerja Agen",
+    "topic_en": "Agent Performance",
+    "difficulty": "Advanced",
+    "business_question": "Agen mana yang memiliki jumlah listing, transaksi, sales value, dan commission terbesar?",
+    "business_question_en": "Which agents have the most listings, transactions, sales value, and commission?",
+    "required_tables": [
+      "agents",
+      "listings",
+      "inquiries",
+      "transactions"
+    ],
+    "analytical_grain": "Satu baris per agen.",
+    "analytical_grain_en": "One row per agent.",
+    "expected_output": [
+      "agent_id",
+      "name",
+      "listing_count",
+      "transaction_count",
+      "sales_value",
+      "commission",
+      "listing_rank",
+      "transaction_rank",
+      "sales_rank",
+      "commission_rank"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. Agregasikan tiap tabel sebelum JOIN untuk mencegah penggandaan nilai.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. Aggregate each table before joining to prevent inflated totals.",
+    "source": "business_questions.md #28",
+    "source_question_number": 28
+  },
+  {
+    "id": "GL-29",
+    "title": "Rating dan performa agen",
+    "title_en": "Ratings and agent performance",
+    "topic": "Kinerja Agen",
+    "topic_en": "Agent Performance",
+    "difficulty": "Intermediate",
+    "business_question": "Apakah agen dengan rating lebih tinggi juga menunjukkan outcome inquiry atau transaksi yang lebih baik?",
+    "business_question_en": "Do higher-rated agents also have better inquiry or transaction outcomes?",
+    "required_tables": [
+      "agents",
+      "listings",
+      "inquiries",
+      "transactions"
+    ],
+    "analytical_grain": "Satu baris per kelompok rating.",
+    "analytical_grain_en": "One row per rating band.",
+    "expected_output": [
+      "rating_band",
+      "agent_count",
+      "inquiry_count",
+      "transaction_count",
+      "deal_rate_pct",
+      "transactions_per_agent"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. Kelompok <4.5 dan ≥4.5; bukan hubungan kausal.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. Bands <4.5 and ≥4.5; not a causal relationship.",
+    "source": "business_questions.md #29",
+    "source_question_number": 29
+  },
+  {
+    "id": "GL-30",
+    "title": "Produktivitas agen yang dinormalisasi",
+    "title_en": "Normalized agent productivity",
+    "topic": "Kinerja Agen",
+    "topic_en": "Agent Performance",
+    "difficulty": "Advanced",
+    "business_question": "Bagaimana performa agen jika dikontrol berdasarkan jumlah listing/inquiry agar ranking tidak bias ukuran sampel?",
+    "business_question_en": "How do agents perform after controlling for listing and inquiry volumes to reduce sample-size bias?",
+    "required_tables": [
+      "agents",
+      "listings",
+      "inquiries",
+      "transactions"
+    ],
+    "analytical_grain": "Satu baris per agen.",
+    "analytical_grain_en": "One row per agent.",
+    "expected_output": [
+      "agent_id",
+      "name",
+      "listing_count",
+      "inquiry_count",
+      "sold_rate_pct",
+      "deal_rate_pct",
+      "sales_per_listing",
+      "sample_flag"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. Sampel memadai: minimal 5 listing dan 5 inquiry. Normalisasi bukan kontrol kausal.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. Sufficient sample: at least 5 listings and 5 inquiries. Normalization is not causal control.",
+    "source": "business_questions.md #30",
+    "source_question_number": 30
+  },
+  {
+    "id": "GL-31",
+    "title": "Listing aktif tinggi, transaksi rendah",
+    "title_en": "High active inventory, few transactions",
+    "topic": "Kinerja Agen",
+    "topic_en": "Agent Performance",
+    "difficulty": "Intermediate",
+    "business_question": "Agen mana yang memiliki banyak listing aktif tetapi sedikit transaksi?",
+    "business_question_en": "Which agents have many active listings but few transactions?",
+    "required_tables": [
+      "agents",
+      "listings",
+      "inquiries",
+      "transactions"
+    ],
+    "analytical_grain": "Satu baris per agen.",
+    "analytical_grain_en": "One row per agent.",
+    "expected_output": [
+      "agent_id",
+      "name",
+      "active_count",
+      "transaction_count"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. Banyak aktif ≥5; sedikit transaksi <3. Hitung aktif dari listings.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. Many active ≥5; few transactions <3. Recompute active inventory from listings.",
+    "source": "business_questions.md #31",
+    "source_question_number": 31
+  },
+  {
+    "id": "GL-32",
+    "title": "Inquiry tinggi, conversion rendah",
+    "title_en": "High inquiries, low conversion",
+    "topic": "Kinerja Agen",
+    "topic_en": "Agent Performance",
+    "difficulty": "Intermediate",
+    "business_question": "Agen mana yang memiliki inquiry tinggi tetapi conversion ke deal rendah?",
+    "business_question_en": "Which agents have high inquiry volume but low deal conversion?",
+    "required_tables": [
+      "agents",
+      "listings",
+      "inquiries",
+      "transactions"
+    ],
+    "analytical_grain": "Satu baris per agen.",
+    "analytical_grain_en": "One row per agent.",
+    "expected_output": [
+      "agent_id",
+      "name",
+      "inquiry_count",
+      "deal_count",
+      "deal_rate_pct"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. Minimal 20 inquiry dan deal rate <10%.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. At least 20 inquiries and deal rate below 10%.",
+    "source": "business_questions.md #32",
+    "source_question_number": 32
+  },
+  {
+    "id": "GL-33",
+    "title": "Pengalaman dan performa agen",
+    "title_en": "Experience and agent performance",
+    "topic": "Kinerja Agen",
+    "topic_en": "Agent Performance",
+    "difficulty": "Advanced",
+    "business_question": "Apakah pengalaman (`experience_years`) berkaitan dengan transaksi, sales value, atau response time?",
+    "business_question_en": "Is experience associated with transactions, sales value, or response time?",
+    "required_tables": [
+      "agents",
+      "listings",
+      "inquiries",
+      "transactions"
+    ],
+    "analytical_grain": "Satu baris ringkasan.",
+    "analytical_grain_en": "One summary row.",
+    "expected_output": [
+      "agent_count",
+      "experience_transactions_corr",
+      "experience_sales_corr",
+      "experience_response_corr"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. Korelasi Pearson pada grain agen.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. Pearson correlations at agent grain.",
+    "source": "business_questions.md #33",
+    "source_question_number": 33
+  },
+  {
+    "id": "GL-34",
+    "title": "Penjualan dan komisi agensi",
+    "title_en": "Agency sales and commission",
+    "topic": "Kinerja Agensi",
+    "topic_en": "Agency Performance",
+    "difficulty": "Intermediate",
+    "business_question": "Agensi mana yang menghasilkan sales value dan commission terbesar?",
+    "business_question_en": "Which agencies generate the most sales value and commission?",
+    "required_tables": [
+      "agencies",
+      "agents",
+      "listings",
+      "inquiries",
+      "transactions"
+    ],
+    "analytical_grain": "Satu baris per agensi.",
+    "analytical_grain_en": "One row per agency.",
+    "expected_output": [
+      "agency_id",
+      "name",
+      "sales_value",
+      "commission"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. Agregasikan tiap tabel sebelum JOIN untuk mencegah penggandaan nilai.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. Aggregate each table before joining to prevent inflated totals.",
+    "source": "business_questions.md #34",
+    "source_question_number": 34
+  },
+  {
+    "id": "GL-35",
+    "title": "Skala tim dan penjualan agensi",
+    "title_en": "Agency team scale and sales",
+    "topic": "Kinerja Agensi",
+    "topic_en": "Agency Performance",
+    "difficulty": "Advanced",
+    "business_question": "Agensi mana yang memiliki jumlah agen terbesar dan apakah skala tim berkaitan dengan sales value?",
+    "business_question_en": "Which agencies have the most agents, and is team scale associated with sales value?",
+    "required_tables": [
+      "agencies",
+      "agents",
+      "listings",
+      "inquiries",
+      "transactions"
+    ],
+    "analytical_grain": "Satu baris per agensi.",
+    "analytical_grain_en": "One row per agency.",
+    "expected_output": [
+      "agency_id",
+      "name",
+      "agent_count",
+      "sales_value",
+      "team_sales_corr"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. Hitung agen dari agents; korelasi global diulang pada tiap baris.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. Count agents from agents; repeat the overall correlation on every row.",
+    "source": "business_questions.md #35",
+    "source_question_number": 35
+  },
+  {
+    "id": "GL-36",
+    "title": "Perbandingan jenis agensi",
+    "title_en": "Agency type comparison",
+    "topic": "Kinerja Agensi",
+    "topic_en": "Agency Performance",
+    "difficulty": "Intermediate",
+    "business_question": "Bandingkan franchise, independent, dan developer berdasarkan jumlah agen, listing, transaksi, sales value, dan commission.",
+    "business_question_en": "Compare franchise, independent, and developer agencies by agents, listings, transactions, sales value, and commission.",
+    "required_tables": [
+      "agencies",
+      "agents",
+      "listings",
+      "inquiries",
+      "transactions"
+    ],
+    "analytical_grain": "Satu baris per jenis agensi.",
+    "analytical_grain_en": "One row per agency type.",
+    "expected_output": [
+      "type",
+      "agent_count",
+      "listing_count",
+      "transaction_count",
+      "sales_value",
+      "commission"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. Agregasikan tiap tabel sebelum JOIN untuk mencegah penggandaan nilai.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. Aggregate each table before joining to prevent inflated totals.",
+    "source": "business_questions.md #36",
+    "source_question_number": 36
+  },
+  {
+    "id": "GL-37",
+    "title": "Usia agensi dan performa",
+    "title_en": "Agency age and performance",
+    "topic": "Kinerja Agensi",
+    "topic_en": "Agency Performance",
+    "difficulty": "Advanced",
+    "business_question": "Apakah agensi dengan usia/founded year lebih lama menunjukkan performa yang lebih baik?",
+    "business_question_en": "Do older agencies perform better?",
+    "required_tables": [
+      "agencies",
+      "agents",
+      "listings",
+      "inquiries",
+      "transactions"
+    ],
+    "analytical_grain": "Satu baris per agensi.",
+    "analytical_grain_en": "One row per agency.",
+    "expected_output": [
+      "agency_id",
+      "name",
+      "agency_age",
+      "sales_value",
+      "sales_per_agent",
+      "age_sales_corr"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. Usia pada tahun 2025; korelasi diulang per baris; bukan kausalitas.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. Age as of 2025; repeat correlation per row; not causality.",
+    "source": "business_questions.md #37",
+    "source_question_number": 37
+  },
+  {
+    "id": "GL-38",
+    "title": "Agensi dengan potensi underperformance",
+    "title_en": "Potentially underperforming agencies",
+    "topic": "Kinerja Agensi",
+    "topic_en": "Agency Performance",
+    "difficulty": "Intermediate",
+    "business_question": "Agensi mana yang memiliki potensi underperformance setelah mempertimbangkan ukuran tim?",
+    "business_question_en": "Which agencies may be underperforming after accounting for team size?",
+    "required_tables": [
+      "agencies",
+      "agents",
+      "listings",
+      "inquiries",
+      "transactions"
+    ],
+    "analytical_grain": "Satu baris per agensi.",
+    "analytical_grain_en": "One row per agency.",
+    "expected_output": [
+      "agency_id",
+      "name",
+      "agent_count",
+      "sales_value",
+      "sales_per_agent"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. Minimal 5 agen; penjualan per agen di bawah rasio global.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. At least 5 agents; sales per agent below the overall ratio.",
+    "source": "business_questions.md #38",
+    "source_question_number": 38
+  },
+  {
+    "id": "GL-39",
+    "title": "Prioritas segmen properti",
+    "title_en": "Property segment priorities",
+    "topic": "Operasional & Strategi",
+    "topic_en": "Operations & Strategy",
+    "difficulty": "Advanced",
+    "business_question": "Segmen listing mana yang paling menarik untuk diprioritaskan berdasarkan kombinasi demand, speed-to-sale, dan nilai transaksi?",
+    "business_question_en": "Which listing segments should be prioritized based on demand, speed to sale, and transaction value?",
+    "required_tables": [
+      "listings",
+      "inquiries",
+      "transactions"
+    ],
+    "analytical_grain": "Satu baris per kota × tipe properti.",
+    "analytical_grain_en": "One row per city × property type.",
+    "expected_output": [
+      "city",
+      "property_type",
+      "listing_count",
+      "inquiry_count",
+      "median_sold_dom",
+      "sales_value",
+      "priority_score"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. Minimal 10 listing dan ada penjualan; skor rata-rata 3 percent_rank: inquiry, sales, kecepatan.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. At least 10 listings and a sale; score = mean of three percent_ranks: inquiries, sales, speed.",
+    "source": "business_questions.md #39",
+    "source_question_number": 39
+  },
+  {
+    "id": "GL-40",
+    "title": "Lokasi untuk penambahan listing",
+    "title_en": "Locations for expanding inventory",
+    "topic": "Operasional & Strategi",
+    "topic_en": "Operations & Strategy",
+    "difficulty": "Advanced",
+    "business_question": "Di mana GRIYALAJU sebaiknya meningkatkan jumlah listing?",
+    "business_question_en": "Where should GriyaLaju increase its listing supply?",
+    "required_tables": [
+      "listings",
+      "inquiries",
+      "transactions"
+    ],
+    "analytical_grain": "Lima kota teratas.",
+    "analytical_grain_en": "Top five cities.",
+    "expected_output": [
+      "city",
+      "listing_count",
+      "inquiry_count",
+      "active_count",
+      "inquiries_per_listing"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. Prioritas rasio inquiry/listing; urut rasio menurun lalu city. Proksi demand historis.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. Prioritize inquiries/listings; sort ratio descending then city. Historical demand proxy.",
+    "source": "business_questions.md #40",
+    "source_question_number": 40
+  },
+  {
+    "id": "GL-41",
+    "title": "Lokasi untuk peningkatan respons",
+    "title_en": "Locations for better response capacity",
+    "topic": "Operasional & Strategi",
+    "topic_en": "Operations & Strategy",
+    "difficulty": "Intermediate",
+    "business_question": "Di mana GRIYALAJU sebaiknya meningkatkan kapasitas/respons agen?",
+    "business_question_en": "Where should GriyaLaju increase agent capacity or responsiveness?",
+    "required_tables": [
+      "listings",
+      "inquiries"
+    ],
+    "analytical_grain": "Satu baris per kota.",
+    "analytical_grain_en": "One row per city.",
+    "expected_output": [
+      "city",
+      "inquiry_count",
+      "mean_response_hours",
+      "deal_rate_pct"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. Minimal 20 inquiry dan respons lebih lambat dari mean global.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. At least 20 inquiries and response slower than the global mean.",
+    "source": "business_questions.md #41",
+    "source_question_number": 41
+  },
+  {
+    "id": "GL-42",
+    "title": "Indikasi hambatan funnel",
+    "title_en": "Potential funnel bottlenecks",
+    "topic": "Operasional & Strategi",
+    "topic_en": "Operations & Strategy",
+    "difficulty": "Intermediate",
+    "business_question": "Apa indikasi bottleneck terbesar dalam funnel inquiry hingga transaksi?",
+    "business_question_en": "What indicates the biggest bottleneck from inquiries to transactions?",
+    "required_tables": [
+      "inquiries",
+      "transactions"
+    ],
+    "analytical_grain": "Satu baris ringkasan.",
+    "analytical_grain_en": "One summary row.",
+    "expected_output": [
+      "inquiry_count",
+      "no_response_count",
+      "no_response_pct",
+      "closed_inquiry_count",
+      "transaction_count"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. Ukur no_response dan laporkan transaksi terpisah. Snapshot outcome tidak dapat membuktikan drop-off tahap atau menyamakan closed inquiry dengan transaksi.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. Measure no_response and report transactions separately. Outcome snapshots cannot establish stage drop-off or equate closed inquiries with transactions.",
+    "source": "business_questions.md #42",
+    "source_question_number": 42
+  },
+  {
+    "id": "GL-43",
+    "title": "Peluang kota dan tipe properti",
+    "title_en": "City and property-type opportunities",
+    "topic": "Operasional & Strategi",
+    "topic_en": "Operations & Strategy",
+    "difficulty": "Advanced",
+    "business_question": "Apakah ada kombinasi kota × property type yang menunjukkan peluang pertumbuhan?",
+    "business_question_en": "Are there city × property-type combinations that suggest growth opportunities?",
+    "required_tables": [
+      "listings",
+      "inquiries",
+      "transactions"
+    ],
+    "analytical_grain": "Satu baris per kota × tipe properti.",
+    "analytical_grain_en": "One row per city × property type.",
+    "expected_output": [
+      "city",
+      "property_type",
+      "listing_count",
+      "active_count",
+      "inquiry_count",
+      "sold_rate_pct",
+      "inquiries_per_listing",
+      "sales_value"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. Minimal 10 listing, ≥2 inquiry per listing, sold rate ≥50%.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. At least 10 listings, ≥2 inquiries per listing, sold rate ≥50%.",
+    "source": "business_questions.md #43",
+    "source_question_number": 43
+  },
+  {
+    "id": "GL-44",
+    "title": "Lima rekomendasi berbasis metrik",
+    "title_en": "Five metric-based recommendations",
+    "topic": "Operasional & Strategi",
+    "topic_en": "Operations & Strategy",
+    "difficulty": "Advanced",
+    "business_question": "Apa 5 rekomendasi bisnis paling actionable berdasarkan data?",
+    "business_question_en": "What are five actionable business recommendations based on the data?",
+    "required_tables": [
+      "listings",
+      "inquiries",
+      "transactions"
+    ],
+    "analytical_grain": "Lima baris rekomendasi dan bukti.",
+    "analytical_grain_en": "Five recommendation and evidence rows.",
+    "expected_output": [
+      "action",
+      "evidence_value",
+      "unit"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. Output tindakan: review_stale_inventory (>180 hari), improve_no_response_followup, review_large_discounts (>10%), reactivate_unseen_inventory (aktif tanpa inquiry), coach_slow_response (>24 jam). Jelaskan interpretasi di catatan pribadi; validasi hanya tabel bukti.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. Actions: review_stale_inventory (>180 days), improve_no_response_followup, review_large_discounts (>10%), reactivate_unseen_inventory (active without inquiry), coach_slow_response (>24 hours). Explain interpretation in personal notes; only the evidence table is validated.",
+    "source": "business_questions.md #44",
+    "source_question_number": 44
+  },
+  {
+    "id": "GL-45",
+    "title": "Audit jumlah baris",
+    "title_en": "Row-count audit",
+    "topic": "Latihan Lanjutan",
+    "topic_en": "Additional Practice",
+    "difficulty": "Beginner",
+    "business_question": "Berapa jumlah baris pada kelima tabel?",
+    "business_question_en": "How many rows are in each of the five tables?",
+    "required_tables": [
+      "agencies",
+      "agents",
+      "listings",
+      "inquiries",
+      "transactions"
+    ],
+    "analytical_grain": "Satu baris per tabel.",
+    "analytical_grain_en": "One row per table.",
+    "expected_output": [
+      "table_name",
+      "row_count"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. ",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. ",
+    "source": "additional",
+    "source_question_number": null
+  },
+  {
+    "id": "GL-46",
+    "title": "Keunikan ID",
+    "title_en": "ID uniqueness",
+    "topic": "Latihan Lanjutan",
+    "topic_en": "Additional Practice",
+    "difficulty": "Intermediate",
+    "business_question": "Adakah ID duplikat pada lima tabel?",
+    "business_question_en": "Are there duplicate IDs in any of the five tables?",
+    "required_tables": [
+      "agencies",
+      "agents",
+      "listings",
+      "inquiries",
+      "transactions"
+    ],
+    "analytical_grain": "Satu baris per tabel.",
+    "analytical_grain_en": "One row per table.",
+    "expected_output": [
+      "table_name",
+      "duplicate_count"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. ",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. ",
+    "source": "additional",
+    "source_question_number": null
+  },
+  {
+    "id": "GL-47",
+    "title": "Audit relasi foreign key",
+    "title_en": "Foreign-key audit",
+    "topic": "Latihan Lanjutan",
+    "topic_en": "Additional Practice",
+    "difficulty": "Intermediate",
+    "business_question": "Berapa orphan pada keenam relasi foreign key?",
+    "business_question_en": "How many orphan rows exist across the six foreign-key relationships?",
+    "required_tables": [
+      "agencies",
+      "agents",
+      "listings",
+      "inquiries",
+      "transactions"
+    ],
+    "analytical_grain": "Satu baris per relasi.",
+    "analytical_grain_en": "One row per relationship.",
+    "expected_output": [
+      "relationship",
+      "orphan_count"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. ",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. ",
+    "source": "additional",
+    "source_question_number": null
+  },
+  {
+    "id": "GL-48",
+    "title": "Rekonsiliasi sold dan transaksi",
+    "title_en": "Sold and transaction reconciliation",
+    "topic": "Latihan Lanjutan",
+    "topic_en": "Additional Practice",
+    "difficulty": "Intermediate",
+    "business_question": "Adakah listing sold tanpa transaksi atau transaksi pada listing bukan sold?",
+    "business_question_en": "Are any sold listings missing transactions, or transactions linked to non-sold listings?",
+    "required_tables": [
+      "listings",
+      "transactions"
+    ],
+    "analytical_grain": "Dua baris pemeriksaan.",
+    "analytical_grain_en": "Two audit rows.",
+    "expected_output": [
+      "issue",
+      "issue_count"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. ",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. ",
+    "source": "additional",
+    "source_question_number": null
+  },
+  {
+    "id": "GL-49",
+    "title": "Audit formula komisi",
+    "title_en": "Commission formula audit",
+    "topic": "Latihan Lanjutan",
+    "topic_en": "Additional Practice",
+    "difficulty": "Beginner",
+    "business_question": "Berapa transaksi yang komisinya berbeda lebih dari Rp1 dari harga jual × tingkat komisi?",
+    "business_question_en": "How many transactions differ by more than IDR 1 from sale price × commission rate?",
+    "required_tables": [
+      "transactions"
+    ],
+    "analytical_grain": "Satu baris ringkasan.",
+    "analytical_grain_en": "One summary row.",
+    "expected_output": [
+      "mismatch_count"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. ",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. ",
+    "source": "additional",
+    "source_question_number": null
+  },
+  {
+    "id": "GL-50",
+    "title": "Kelengkapan luas tanah",
+    "title_en": "Land-area completeness",
+    "topic": "Latihan Lanjutan",
+    "topic_en": "Additional Practice",
+    "difficulty": "Beginner",
+    "business_question": "Bagaimana kelengkapan land_area_sqm per tipe properti?",
+    "business_question_en": "How complete is land_area_sqm by property type?",
+    "required_tables": [
+      "listings"
+    ],
+    "analytical_grain": "Satu baris per tipe properti.",
+    "analytical_grain_en": "One row per property type.",
+    "expected_output": [
+      "property_type",
+      "listing_count",
+      "missing_count",
+      "missing_pct"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. ",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. ",
+    "source": "additional",
+    "source_question_number": null
+  },
+  {
+    "id": "GL-51",
+    "title": "Rentang tanggal event",
+    "title_en": "Event date ranges",
+    "topic": "Latihan Lanjutan",
+    "topic_en": "Additional Practice",
+    "difficulty": "Beginner",
+    "business_question": "Apa tanggal awal dan akhir listing, inquiry, dan transaksi?",
+    "business_question_en": "What are the earliest and latest listing, inquiry, and transaction dates?",
+    "required_tables": [
+      "listings",
+      "inquiries",
+      "transactions"
+    ],
+    "analytical_grain": "Satu baris per jenis event.",
+    "analytical_grain_en": "One row per event type.",
+    "expected_output": [
+      "event_type",
+      "first_date",
+      "last_date"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. ",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. ",
+    "source": "additional",
+    "source_question_number": null
+  },
+  {
+    "id": "GL-52",
+    "title": "Listing tanpa inquiry",
+    "title_en": "Listings without inquiries",
+    "topic": "Latihan Lanjutan",
+    "topic_en": "Additional Practice",
+    "difficulty": "Intermediate",
+    "business_question": "Listing mana yang tidak pernah menerima inquiry?",
+    "business_question_en": "Which listings have never received an inquiry?",
+    "required_tables": [
+      "listings",
+      "inquiries"
+    ],
+    "analytical_grain": "Satu baris per listing.",
+    "analytical_grain_en": "One row per listing.",
+    "expected_output": [
+      "listing_id",
+      "city",
+      "property_type",
+      "status"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. ",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. ",
+    "source": "additional",
+    "source_question_number": null
+  },
+  {
+    "id": "GL-53",
+    "title": "Agen tanpa transaksi",
+    "title_en": "Agents without transactions",
+    "topic": "Latihan Lanjutan",
+    "topic_en": "Additional Practice",
+    "difficulty": "Beginner",
+    "business_question": "Agen mana yang belum memiliki transaksi?",
+    "business_question_en": "Which agents have no transactions?",
+    "required_tables": [
+      "agents",
+      "transactions"
+    ],
+    "analytical_grain": "Satu baris per agen.",
+    "analytical_grain_en": "One row per agent.",
+    "expected_output": [
+      "agent_id",
+      "name"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. ",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. ",
+    "source": "additional",
+    "source_question_number": null
+  },
+  {
+    "id": "GL-54",
+    "title": "Konsistensi snapshot listing aktif",
+    "title_en": "Active-listing snapshot consistency",
+    "topic": "Latihan Lanjutan",
+    "topic_en": "Additional Practice",
+    "difficulty": "Intermediate",
+    "business_question": "Bagaimana perbedaan active_listings pada master agen dengan listing aktif yang dihitung?",
+    "business_question_en": "How do reported agent active_listings differ from recomputed active listings?",
+    "required_tables": [
+      "agents",
+      "listings"
+    ],
+    "analytical_grain": "Satu baris per agen.",
+    "analytical_grain_en": "One row per agent.",
+    "expected_output": [
+      "agent_id",
+      "reported_active",
+      "computed_active",
+      "difference"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. Selisih tidak otomatis berarti kesalahan; waktu snapshot bisa berbeda.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. Differences do not automatically imply errors; snapshot times may differ.",
+    "source": "additional",
+    "source_question_number": null
+  },
+  {
+    "id": "GL-55",
+    "title": "Konsistensi ukuran tim",
+    "title_en": "Team-size consistency",
+    "topic": "Latihan Lanjutan",
+    "topic_en": "Additional Practice",
+    "difficulty": "Intermediate",
+    "business_question": "Bagaimana perbedaan total_agents agensi dengan jumlah agen yang tercatat?",
+    "business_question_en": "How do reported agency total_agents differ from actual agent counts?",
+    "required_tables": [
+      "agencies",
+      "agents"
+    ],
+    "analytical_grain": "Satu baris per agensi.",
+    "analytical_grain_en": "One row per agency.",
+    "expected_output": [
+      "agency_id",
+      "reported_agents",
+      "computed_agents",
+      "difference"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. ",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. ",
+    "source": "additional",
+    "source_question_number": null
+  },
+  {
+    "id": "GL-56",
+    "title": "Harga penawaran per meter persegi",
+    "title_en": "Asking price per square metre",
+    "topic": "Latihan Lanjutan",
+    "topic_en": "Additional Practice",
+    "difficulty": "Intermediate",
+    "business_question": "Berapa median harga penawaran per m² bangunan menurut kota dan tipe properti?",
+    "business_question_en": "What is median asking price per building square metre by city and property type?",
+    "required_tables": [
+      "listings"
+    ],
+    "analytical_grain": "Satu baris per kota × tipe properti.",
+    "analytical_grain_en": "One row per city × property type.",
+    "expected_output": [
+      "city",
+      "property_type",
+      "listing_count",
+      "median_price_per_sqm"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. Gunakan size_sqm; luas nol menjadi NULL.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. Use size_sqm; zero area becomes NULL.",
+    "source": "additional",
+    "source_question_number": null
+  },
+  {
+    "id": "GL-57",
+    "title": "Peringkat listing termahal per kota",
+    "title_en": "Most expensive listings per city",
+    "topic": "Latihan Lanjutan",
+    "topic_en": "Additional Practice",
+    "difficulty": "Advanced",
+    "business_question": "Apa tiga listing termahal per kota?",
+    "business_question_en": "What are the three most expensive listings per city?",
+    "required_tables": [
+      "listings"
+    ],
+    "analytical_grain": "Maksimal tiga listing per kota.",
+    "analytical_grain_en": "At most three listings per city.",
+    "expected_output": [
+      "listing_id",
+      "city",
+      "asking_price_idr",
+      "price_rank"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. Tie-break listing_id menaik.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. Break ties by listing_id ascending.",
+    "source": "additional",
+    "source_question_number": null
+  },
+  {
+    "id": "GL-58",
+    "title": "Pertumbuhan penjualan bulanan",
+    "title_en": "Monthly sales growth",
+    "topic": "Latihan Lanjutan",
+    "topic_en": "Additional Practice",
+    "difficulty": "Advanced",
+    "business_question": "Berapa pertumbuhan sales value dari bulan ke bulan?",
+    "business_question_en": "What is month-over-month sales growth?",
+    "required_tables": [
+      "transactions"
+    ],
+    "analytical_grain": "Satu baris per bulan bertransaksi.",
+    "analytical_grain_en": "One row per month with transactions.",
+    "expected_output": [
+      "month",
+      "sales_value",
+      "previous_sales",
+      "growth_pct"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. Bandingkan bulan bertransaksi sebelumnya; bulan pertama NULL.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. Compare to previous observed transaction month; first month is NULL.",
+    "source": "additional",
+    "source_question_number": null
+  },
+  {
+    "id": "GL-59",
+    "title": "Akumulasi penjualan per tahun",
+    "title_en": "Yearly cumulative sales",
+    "topic": "Latihan Lanjutan",
+    "topic_en": "Additional Practice",
+    "difficulty": "Advanced",
+    "business_question": "Berapa sales value kumulatif bulanan yang direset tiap tahun?",
+    "business_question_en": "What are monthly cumulative sales, resetting each year?",
+    "required_tables": [
+      "transactions"
+    ],
+    "analytical_grain": "Satu baris per bulan.",
+    "analytical_grain_en": "One row per month.",
+    "expected_output": [
+      "month",
+      "sales_value",
+      "cumulative_sales"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. ",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. ",
+    "source": "additional",
+    "source_question_number": null
+  },
+  {
+    "id": "GL-60",
+    "title": "Rata-rata penjualan tiga bulan",
+    "title_en": "Three-month moving sales average",
+    "topic": "Latihan Lanjutan",
+    "topic_en": "Additional Practice",
+    "difficulty": "Advanced",
+    "business_question": "Berapa rata-rata bergerak sales value tiga bulan bertransaksi?",
+    "business_question_en": "What is the three-observed-month moving average of sales?",
+    "required_tables": [
+      "transactions"
+    ],
+    "analytical_grain": "Satu baris per bulan bertransaksi.",
+    "analytical_grain_en": "One row per observed transaction month.",
+    "expected_output": [
+      "month",
+      "sales_value",
+      "moving_average"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. Awal seri memakai 1–2 bulan yang tersedia.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. Use the available 1–2 months at the start.",
+    "source": "additional",
+    "source_question_number": null
+  },
+  {
+    "id": "GL-61",
+    "title": "Agen terbaik setiap bulan",
+    "title_en": "Top agents each month",
+    "topic": "Latihan Lanjutan",
+    "topic_en": "Additional Practice",
+    "difficulty": "Advanced",
+    "business_question": "Agen mana yang memiliki sales value tertinggi tiap bulan?",
+    "business_question_en": "Which agents have the highest sales value each month?",
+    "required_tables": [
+      "transactions"
+    ],
+    "analytical_grain": "Satu atau lebih pemenang per bulan.",
+    "analytical_grain_en": "One or more winners per month.",
+    "expected_output": [
+      "month",
+      "agent_id",
+      "sales_value",
+      "sales_rank"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. Sertakan seluruh tie.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. Include all ties.",
+    "source": "additional",
+    "source_question_number": null
+  },
+  {
+    "id": "GL-62",
+    "title": "Konsentrasi penjualan lima agen",
+    "title_en": "Top-five agent sales concentration",
+    "topic": "Latihan Lanjutan",
+    "topic_en": "Additional Practice",
+    "difficulty": "Advanced",
+    "business_question": "Berapa pangsa sales value dari lima agen teratas?",
+    "business_question_en": "What share of sales comes from the top five agents?",
+    "required_tables": [
+      "transactions"
+    ],
+    "analytical_grain": "Satu baris ringkasan.",
+    "analytical_grain_en": "One summary row.",
+    "expected_output": [
+      "top_five_sales",
+      "total_sales",
+      "top_five_share_pct"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. ",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. ",
+    "source": "additional",
+    "source_question_number": null
+  },
+  {
+    "id": "GL-63",
+    "title": "Kelompok waktu respons",
+    "title_en": "Response-time bands",
+    "topic": "Latihan Lanjutan",
+    "topic_en": "Additional Practice",
+    "difficulty": "Intermediate",
+    "business_question": "Bagaimana deal rate pada kelompok respons ≤1, >1–6, >6–24, dan >24 jam?",
+    "business_question_en": "How do deal rates compare for response bands ≤1, >1–6, >6–24, and >24 hours?",
+    "required_tables": [
+      "inquiries"
+    ],
+    "analytical_grain": "Satu baris per kelompok respons.",
+    "analytical_grain_en": "One row per response band.",
+    "expected_output": [
+      "response_band",
+      "inquiry_count",
+      "deal_rate_pct"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. Gunakan label <=1h, 1-6h, 6-24h, >24h, unknown.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. Use labels <=1h, 1-6h, 6-24h, >24h, unknown.",
+    "source": "additional",
+    "source_question_number": null
+  },
+  {
+    "id": "GL-64",
+    "title": "Inquiry menurut hari dalam minggu",
+    "title_en": "Inquiries by weekday",
+    "topic": "Latihan Lanjutan",
+    "topic_en": "Additional Practice",
+    "difficulty": "Beginner",
+    "business_question": "Bagaimana volume inquiry dan mean response time menurut hari dalam minggu?",
+    "business_question_en": "How do inquiry counts and mean response time differ by weekday?",
+    "required_tables": [
+      "inquiries"
+    ],
+    "analytical_grain": "Satu baris per hari ISO.",
+    "analytical_grain_en": "One row per ISO weekday.",
+    "expected_output": [
+      "iso_weekday",
+      "inquiry_count",
+      "mean_response_hours"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. Senin=1, Minggu=7.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. Monday=1, Sunday=7.",
+    "source": "additional",
+    "source_question_number": null
+  },
+  {
+    "id": "GL-65",
+    "title": "Jeda listing ke inquiry pertama",
+    "title_en": "Time to first inquiry",
+    "topic": "Latihan Lanjutan",
+    "topic_en": "Additional Practice",
+    "difficulty": "Intermediate",
+    "business_question": "Berapa hari dari listing ke inquiry pertama untuk tiap listing yang memiliki inquiry?",
+    "business_question_en": "How many days pass from listing to first inquiry for listings with inquiries?",
+    "required_tables": [
+      "listings",
+      "inquiries"
+    ],
+    "analytical_grain": "Satu baris per listing dengan inquiry.",
+    "analytical_grain_en": "One row per listing with inquiries.",
+    "expected_output": [
+      "listing_id",
+      "listed_date",
+      "first_inquiry_date",
+      "days_to_first_inquiry"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. Pertahankan selisih negatif sebagai temuan kualitas data.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. Retain negative differences as data-quality findings.",
+    "source": "additional",
+    "source_question_number": null
+  },
+  {
+    "id": "GL-66",
+    "title": "Inquiry sebelum dan sesudah transaksi",
+    "title_en": "Inquiries before and after sale",
+    "topic": "Latihan Lanjutan",
+    "topic_en": "Additional Practice",
+    "difficulty": "Intermediate",
+    "business_question": "Berapa inquiry sebelum/pada dan setelah tanggal transaksi?",
+    "business_question_en": "How many inquiries occur before/on versus after transaction date?",
+    "required_tables": [
+      "inquiries",
+      "transactions"
+    ],
+    "analytical_grain": "Satu baris per kelompok waktu.",
+    "analytical_grain_en": "One row per timing group.",
+    "expected_output": [
+      "timing",
+      "inquiry_count"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. Hanya listing dengan transaksi.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. Only listings with transactions.",
+    "source": "additional",
+    "source_question_number": null
+  },
+  {
+    "id": "GL-67",
+    "title": "Perbandingan DOM dan tanggal aktual",
+    "title_en": "DOM versus actual date difference",
+    "topic": "Latihan Lanjutan",
+    "topic_en": "Additional Practice",
+    "difficulty": "Intermediate",
+    "business_question": "Bagaimana selisih days_on_market dengan tanggal transaksi dikurangi listed_date?",
+    "business_question_en": "How does days_on_market differ from transaction date minus listed_date?",
+    "required_tables": [
+      "listings",
+      "transactions"
+    ],
+    "analytical_grain": "Satu baris per listing terjual.",
+    "analytical_grain_en": "One row per sold listing.",
+    "expected_output": [
+      "listing_id",
+      "days_on_market",
+      "elapsed_days",
+      "difference_days"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. ",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. ",
+    "source": "additional",
+    "source_question_number": null
+  },
+  {
+    "id": "GL-68",
+    "title": "Pembayaran menurut tipe properti",
+    "title_en": "Payments by property type",
+    "topic": "Latihan Lanjutan",
+    "topic_en": "Additional Practice",
+    "difficulty": "Intermediate",
+    "business_question": "Bagaimana komposisi metode pembayaran untuk setiap tipe properti?",
+    "business_question_en": "What is the payment-method mix within each property type?",
+    "required_tables": [
+      "listings",
+      "transactions"
+    ],
+    "analytical_grain": "Satu baris per tipe × metode pembayaran.",
+    "analytical_grain_en": "One row per type × payment method.",
+    "expected_output": [
+      "property_type",
+      "payment_method",
+      "transaction_count",
+      "share_pct"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. ",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. ",
+    "source": "additional",
+    "source_question_number": null
+  },
+  {
+    "id": "GL-69",
+    "title": "Realisasi harga menurut metode pembayaran",
+    "title_en": "Price realization by payment method",
+    "topic": "Latihan Lanjutan",
+    "topic_en": "Additional Practice",
+    "difficulty": "Intermediate",
+    "business_question": "Bagaimana mean harga jual/penawaran menurut metode pembayaran?",
+    "business_question_en": "What is the mean sale-to-asking-price ratio by payment method?",
+    "required_tables": [
+      "listings",
+      "transactions"
+    ],
+    "analytical_grain": "Satu baris per metode pembayaran.",
+    "analytical_grain_en": "One row per payment method.",
+    "expected_output": [
+      "payment_method",
+      "transaction_count",
+      "realization_pct"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. ",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. ",
+    "source": "additional",
+    "source_question_number": null
+  },
+  {
+    "id": "GL-70",
+    "title": "Kuartil harga properti",
+    "title_en": "Property price quartiles",
+    "topic": "Latihan Lanjutan",
+    "topic_en": "Additional Practice",
+    "difficulty": "Advanced",
+    "business_question": "Bagaimana ringkasan listing dalam empat kuartil harga penawaran?",
+    "business_question_en": "How do listings compare across four asking-price quartiles?",
+    "required_tables": [
+      "listings"
+    ],
+    "analytical_grain": "Empat baris kuartil.",
+    "analytical_grain_en": "Four quartile rows.",
+    "expected_output": [
+      "price_quartile",
+      "listing_count",
+      "min_price",
+      "max_price",
+      "sold_rate_pct"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. NTILE(4), tie-break listing_id.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. NTILE(4), break ties by listing_id.",
+    "source": "additional",
+    "source_question_number": null
+  },
+  {
+    "id": "GL-71",
+    "title": "Volume inquiry tanpa penggandaan sales",
+    "title_en": "Inquiry volume without sales duplication",
+    "topic": "Latihan Lanjutan",
+    "topic_en": "Additional Practice",
+    "difficulty": "Advanced",
+    "business_question": "Bagaimana inquiry count dan sales value pada grain listing?",
+    "business_question_en": "What are inquiry counts and sales values at listing grain?",
+    "required_tables": [
+      "listings",
+      "inquiries",
+      "transactions"
+    ],
+    "analytical_grain": "Satu baris per listing (1.000 baris).",
+    "analytical_grain_en": "One row per listing (1,000 rows).",
+    "expected_output": [
+      "listing_id",
+      "inquiry_count",
+      "sales_value"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. Agregasikan tiap tabel sebelum JOIN untuk mencegah penggandaan nilai.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. Aggregate each table before joining to prevent inflated totals.",
+    "source": "additional",
+    "source_question_number": null
+  },
+  {
+    "id": "GL-72",
+    "title": "Cakupan kota agen",
+    "title_en": "Agent geographic coverage",
+    "topic": "Latihan Lanjutan",
+    "topic_en": "Additional Practice",
+    "difficulty": "Beginner",
+    "business_question": "Berapa kota listing unik yang ditangani setiap agen?",
+    "business_question_en": "How many distinct listing cities does each agent cover?",
+    "required_tables": [
+      "agents",
+      "listings"
+    ],
+    "analytical_grain": "Satu baris per agen.",
+    "analytical_grain_en": "One row per agent.",
+    "expected_output": [
+      "agent_id",
+      "name",
+      "city_count"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. ",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. ",
+    "source": "additional",
+    "source_question_number": null
+  },
+  {
+    "id": "GL-73",
+    "title": "Ketidaksamaan agen antar event",
+    "title_en": "Agent mismatches across events",
+    "topic": "Latihan Lanjutan",
+    "topic_en": "Additional Practice",
+    "difficulty": "Intermediate",
+    "business_question": "Berapa inquiry dan transaksi yang agent_id-nya berbeda dari agen listing?",
+    "business_question_en": "How many inquiries and transactions have a different agent_id from the listing agent?",
+    "required_tables": [
+      "listings",
+      "inquiries",
+      "transactions"
+    ],
+    "analytical_grain": "Dua baris jenis event.",
+    "analytical_grain_en": "Two event-type rows.",
+    "expected_output": [
+      "event_type",
+      "mismatch_count"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. Perbedaan dapat mencerminkan pergantian agen; jangan otomatis dianggap salah.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. Differences may reflect agent handovers; do not automatically treat them as errors.",
+    "source": "additional",
+    "source_question_number": null
+  },
+  {
+    "id": "GL-74",
+    "title": "Penjualan per agen dalam agensi",
+    "title_en": "Agent ranking within agency",
+    "topic": "Latihan Lanjutan",
+    "topic_en": "Additional Practice",
+    "difficulty": "Advanced",
+    "business_question": "Bagaimana ranking sales value agen di dalam setiap agensi?",
+    "business_question_en": "How do agents rank by sales value within each agency?",
+    "required_tables": [
+      "agents",
+      "listings",
+      "inquiries",
+      "transactions"
+    ],
+    "analytical_grain": "Satu baris per agen.",
+    "analytical_grain_en": "One row per agent.",
+    "expected_output": [
+      "agency_id",
+      "agent_id",
+      "name",
+      "sales_value",
+      "agency_sales_rank"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. DENSE_RANK; sertakan agen tanpa transaksi.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. DENSE_RANK; include agents with no transactions.",
+    "source": "additional",
+    "source_question_number": null
+  },
+  {
+    "id": "GL-75",
+    "title": "Scorecard bisnis keseluruhan",
+    "title_en": "Overall business scorecard",
+    "topic": "Latihan Lanjutan",
+    "topic_en": "Additional Practice",
+    "difficulty": "Advanced",
+    "business_question": "Buat satu baris scorecard yang mencakup listing, sold rate, inquiry, deal rate, sales value, dan komisi.",
+    "business_question_en": "Build a one-row scorecard of listings, sold rate, inquiries, deal rate, sales value, and commission.",
+    "required_tables": [
+      "listings",
+      "inquiries",
+      "transactions"
+    ],
+    "analytical_grain": "Satu baris ringkasan.",
+    "analytical_grain_en": "One summary row.",
+    "expected_output": [
+      "listing_count",
+      "sold_rate_pct",
+      "inquiry_count",
+      "inquiry_deal_rate_pct",
+      "sales_value_idr",
+      "commission_idr"
+    ],
+    "limitations": "Seluruh periode dataset (2022–Februari 2025); pembulatan numerik 2 desimal kecuali dinyatakan lain. Agregasikan tiap tabel sebelum JOIN untuk mencegah penggandaan nilai.",
+    "limitations_en": "Full dataset period (2022–February 2025); round numeric metrics to 2 decimals unless specified otherwise. Aggregate each table before joining to prevent inflated totals.",
+    "source": "additional",
+    "source_question_number": null
+  }
+]

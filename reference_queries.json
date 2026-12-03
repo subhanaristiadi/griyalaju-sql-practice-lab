@@ -1,0 +1,527 @@
+{
+  "GL-01": {
+    "sql": "SELECT 'total' dimension,'all' category,count(*) listing_count FROM listings UNION ALL SELECT 'status',status,count(*) FROM listings GROUP BY status UNION ALL SELECT 'property_type',property_type,count(*) FROM listings GROUP BY property_type UNION ALL SELECT 'city',city,count(*) FROM listings GROUP BY city UNION ALL SELECT 'province',province,count(*) FROM listings GROUP BY province;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-02": {
+    "sql": "SELECT coalesce(property_type,'all') property_type,count(*) listing_count,count(*) FILTER(WHERE status='sold') sold_count,round(100.0*count(*) FILTER(WHERE status='sold')/count(*),2) sold_rate_pct FROM listings GROUP BY GROUPING SETS ((),(property_type));",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-03": {
+    "sql": "SELECT property_type,count(*) sold_count,round(percentile_cont(0.5) WITHIN GROUP(ORDER BY days_on_market)::numeric,2) median_dom FROM listings WHERE status='sold' GROUP BY 1 ORDER BY median_dom,property_type;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-04": {
+    "sql": "SELECT 'city' dimension,city category,count(*) active_count FROM listings WHERE status='active' GROUP BY city UNION ALL SELECT 'province',province,count(*) FROM listings WHERE status='active' GROUP BY province;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-05": {
+    "sql": "SELECT city,property_type,count(*) listing_count,round(100.0*count(*) FILTER(WHERE status='sold')/count(*),2) sold_rate_pct FROM listings GROUP BY 1,2 HAVING count(*)>=10 AND 100.0*count(*) FILTER(WHERE status='sold')/count(*)<50;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-06": {
+    "sql": "WITH v AS (SELECT 'asking_price_idr' metric,asking_price_idr value FROM listings UNION ALL SELECT 'size_sqm',size_sqm FROM listings UNION ALL SELECT 'land_area_sqm',land_area_sqm FROM listings) SELECT metric,count(value) non_null_count,count(*)-count(value) null_count,round(min(value),2) minimum,round(percentile_cont(0.25) WITHIN GROUP(ORDER BY value)::numeric,2) p25,round(percentile_cont(0.5) WITHIN GROUP(ORDER BY value)::numeric,2) median,round(percentile_cont(0.75) WITHIN GROUP(ORDER BY value)::numeric,2) p75,round(max(value),2) maximum FROM v GROUP BY 1;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-07": {
+    "sql": "SELECT property_type,count(*) listing_count,round(corr(asking_price_idr,days_on_market)::numeric,2) price_dom_corr,round(corr(size_sqm,days_on_market)::numeric,2) size_dom_corr,round(corr(bedrooms,days_on_market)::numeric,2) bedrooms_dom_corr,round(percentile_cont(0.5) WITHIN GROUP(ORDER BY days_on_market)::numeric,2) median_dom FROM listings GROUP BY 1;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-08": {
+    "sql": "SELECT listing_id,city,property_type,days_on_market,asking_price_idr FROM listings WHERE status='active' AND days_on_market>(SELECT percentile_cont(0.75) WITHIN GROUP(ORDER BY days_on_market) FROM listings WHERE status='active');",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-09": {
+    "sql": "SELECT count(*) transaction_count,sum(sale_price_idr) sales_value_idr,round(avg(sale_price_idr),2) average_value_idr,round(percentile_cont(0.5) WITHIN GROUP(ORDER BY sale_price_idr)::numeric,2) median_value_idr FROM transactions;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-10": {
+    "sql": "SELECT 'month' period_type,date_trunc('month',transaction_date)::date period_start,count(*) transaction_count,sum(sale_price_idr) sales_value_idr FROM transactions GROUP BY 2 UNION ALL SELECT 'quarter' period_type,date_trunc('quarter',transaction_date)::date period_start,count(*) transaction_count,sum(sale_price_idr) sales_value_idr FROM transactions GROUP BY 2 UNION ALL SELECT 'year' period_type,date_trunc('year',transaction_date)::date period_start,count(*) transaction_count,sum(sale_price_idr) sales_value_idr FROM transactions GROUP BY 2;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-11": {
+    "sql": "SELECT l.property_type,count(*) transaction_count,sum(t.sale_price_idr) sales_value_idr FROM transactions t JOIN listings l USING(listing_id) GROUP BY 1;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-12": {
+    "sql": "WITH x AS (SELECT l.city,l.province,t.sale_price_idr FROM transactions t JOIN listings l USING(listing_id)) SELECT 'city' dimension,city category,sum(sale_price_idr) sales_value_idr,round(100*sum(sale_price_idr)/(SELECT sum(sale_price_idr) FROM x),2) share_pct FROM x GROUP BY city UNION ALL SELECT 'province',province,sum(sale_price_idr),round(100*sum(sale_price_idr)/(SELECT sum(sale_price_idr) FROM x),2) FROM x GROUP BY province;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-13": {
+    "sql": "WITH x AS (SELECT t.sale_price_idr-l.asking_price_idr gap_idr,100.0*(t.sale_price_idr-l.asking_price_idr)/nullif(l.asking_price_idr,0) gap_pct FROM transactions t JOIN listings l USING(listing_id)) SELECT round(avg(gap_idr),2) mean_gap_idr,round(percentile_cont(0.5) WITHIN GROUP(ORDER BY gap_idr)::numeric,2) median_gap_idr,round(avg(gap_pct),2) mean_gap_pct,round(percentile_cont(0.5) WITHIN GROUP(ORDER BY gap_pct)::numeric,2) median_gap_pct FROM x;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-14": {
+    "sql": "SELECT l.city,l.property_type,count(*) transaction_count,round(avg(100.0*(l.asking_price_idr-t.sale_price_idr)/nullif(l.asking_price_idr,0)),2) average_discount_pct FROM transactions t JOIN listings l USING(listing_id) GROUP BY 1,2 HAVING count(*)>=5;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-15": {
+    "sql": "SELECT count(*) listing_count,round(corr(asking_price_idr,days_on_market)::numeric,2) price_dom_corr FROM listings;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-16": {
+    "sql": "SELECT payment_method,count(*) transaction_count,sum(sale_price_idr) sales_value_idr,round(avg(sale_price_idr),2) average_value_idr FROM transactions GROUP BY 1;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-17": {
+    "sql": "SELECT count(*) transaction_count,round(min(commission_rate),4) min_rate,round(avg(commission_rate),4) mean_rate,round(percentile_cont(0.5) WITHIN GROUP(ORDER BY commission_rate)::numeric,4) median_rate,round(max(commission_rate),4) max_rate,sum(commission_amount_idr) commission_idr FROM transactions;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-18": {
+    "sql": "WITH x AS (SELECT t.*,l.city,l.property_type FROM transactions t JOIN listings l USING(listing_id)) SELECT 'agent_id' dimension,agent_id category,count(*) transaction_count,round(avg(commission_rate),4) mean_rate,sum(commission_amount_idr) commission_idr FROM x GROUP BY 2 UNION ALL SELECT 'property_type' dimension,property_type category,count(*) transaction_count,round(avg(commission_rate),4) mean_rate,sum(commission_amount_idr) commission_idr FROM x GROUP BY 2 UNION ALL SELECT 'city' dimension,city category,count(*) transaction_count,round(avg(commission_rate),4) mean_rate,sum(commission_amount_idr) commission_idr FROM x GROUP BY 2 UNION ALL SELECT 'month' dimension,to_char(transaction_date,'YYYY-MM') category,count(*) transaction_count,round(avg(commission_rate),4) mean_rate,sum(commission_amount_idr) commission_idr FROM x GROUP BY 2;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-19": {
+    "sql": "SELECT coalesce(outcome,'all') outcome,count(*) inquiry_count,round(100.0*count(*)/(SELECT count(*) FROM inquiries),2) share_pct FROM inquiries GROUP BY GROUPING SETS ((),(outcome));",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-20": {
+    "sql": "WITH stage(stage_order,outcome) AS (VALUES (1,'info_sent'),(2,'viewing_scheduled'),(3,'offer_made'),(4,'deal_closed')) SELECT s.stage_order,s.outcome,count(i.inquiry_id) inquiry_count,round(100.0*count(i.inquiry_id)/(SELECT count(*) FROM inquiries),2) share_all_inquiries_pct FROM stage s LEFT JOIN inquiries i USING(outcome) GROUP BY 1,2;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-21": {
+    "sql": "SELECT count(*) total_inquiries,count(*) FILTER(WHERE outcome='deal_closed') closed_inquiries,round(100.0*count(*) FILTER(WHERE outcome='deal_closed')/count(*),2) deal_rate_pct FROM inquiries;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-22": {
+    "sql": "SELECT contact_method,count(*) inquiry_count,count(*) FILTER(WHERE outcome='deal_closed') closed_count,round(100.0*count(*) FILTER(WHERE outcome='deal_closed')/count(*),2) deal_rate_pct FROM inquiries GROUP BY 1;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-23": {
+    "sql": "SELECT outcome,count(*) inquiry_count,round(avg(response_time_hours),2) mean_response_hours,round(percentile_cont(0.5) WITHIN GROUP(ORDER BY response_time_hours)::numeric,2) median_response_hours FROM inquiries GROUP BY 1;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-24": {
+    "sql": "SELECT outcome,count(*) inquiry_count,round(percentile_cont(0.5) WITHIN GROUP(ORDER BY response_time_hours)::numeric,2) median_response_hours FROM inquiries WHERE outcome IN ('deal_closed','no_response') GROUP BY 1;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-25": {
+    "sql": "WITH lm AS (SELECT agent_id,count(*) listing_count,count(*) FILTER(WHERE status='active') active_count,count(*) FILTER(WHERE status='sold') sold_count FROM listings GROUP BY 1),\nim AS (SELECT agent_id,count(*) inquiry_count,count(*) FILTER(WHERE outcome='deal_closed') deal_count,avg(response_time_hours) response_hours FROM inquiries GROUP BY 1),\ntm AS (SELECT agent_id,count(*) transaction_count,sum(sale_price_idr) sales_value,sum(commission_amount_idr) commission FROM transactions GROUP BY 1),\na AS (SELECT g.agent_id,g.name,g.agency_id,g.experience_years,g.avg_rating,coalesce(lm.listing_count,0) listing_count,coalesce(lm.active_count,0) active_count,coalesce(lm.sold_count,0) sold_count,coalesce(im.inquiry_count,0) inquiry_count,coalesce(im.deal_count,0) deal_count,im.response_hours,coalesce(tm.transaction_count,0) transaction_count,coalesce(tm.sales_value,0) sales_value,coalesce(tm.commission,0) commission FROM agents g LEFT JOIN lm USING(agent_id) LEFT JOIN im USING(agent_id) LEFT JOIN tm USING(agent_id))\nSELECT agent_id,name,inquiry_count,deal_count,round(100.0*deal_count/inquiry_count,2) deal_rate_pct FROM a WHERE inquiry_count>=20 AND 1.0*deal_count/inquiry_count>=(SELECT 1.0*count(*) FILTER(WHERE outcome='deal_closed')/count(*) FROM inquiries);",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-26": {
+    "sql": "WITH lm AS (SELECT agent_id,count(*) listing_count,count(*) FILTER(WHERE status='active') active_count,count(*) FILTER(WHERE status='sold') sold_count FROM listings GROUP BY 1),\nim AS (SELECT agent_id,count(*) inquiry_count,count(*) FILTER(WHERE outcome='deal_closed') deal_count,avg(response_time_hours) response_hours FROM inquiries GROUP BY 1),\ntm AS (SELECT agent_id,count(*) transaction_count,sum(sale_price_idr) sales_value,sum(commission_amount_idr) commission FROM transactions GROUP BY 1),\na AS (SELECT g.agent_id,g.name,g.agency_id,g.experience_years,g.avg_rating,coalesce(lm.listing_count,0) listing_count,coalesce(lm.active_count,0) active_count,coalesce(lm.sold_count,0) sold_count,coalesce(im.inquiry_count,0) inquiry_count,coalesce(im.deal_count,0) deal_count,im.response_hours,coalesce(tm.transaction_count,0) transaction_count,coalesce(tm.sales_value,0) sales_value,coalesce(tm.commission,0) commission FROM agents g LEFT JOIN lm USING(agent_id) LEFT JOIN im USING(agent_id) LEFT JOIN tm USING(agent_id))\nSELECT agent_id,name,inquiry_count,round(response_hours,2) mean_response_hours,round(100.0*deal_count/inquiry_count,2) deal_rate_pct FROM a WHERE inquiry_count>=5 AND response_hours>(SELECT avg(response_time_hours) FROM inquiries) AND 1.0*deal_count/inquiry_count<(SELECT 1.0*count(*) FILTER(WHERE outcome='deal_closed')/count(*) FROM inquiries);",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-27": {
+    "sql": "SELECT date_trunc('month',inquiry_date)::date AS month,count(*) inquiry_count,count(*) FILTER(WHERE outcome='deal_closed') closed_count,round(100.0*count(*) FILTER(WHERE outcome='deal_closed')/count(*),2) deal_rate_pct FROM inquiries GROUP BY 1;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-28": {
+    "sql": "WITH lm AS (SELECT agent_id,count(*) listing_count,count(*) FILTER(WHERE status='active') active_count,count(*) FILTER(WHERE status='sold') sold_count FROM listings GROUP BY 1),\nim AS (SELECT agent_id,count(*) inquiry_count,count(*) FILTER(WHERE outcome='deal_closed') deal_count,avg(response_time_hours) response_hours FROM inquiries GROUP BY 1),\ntm AS (SELECT agent_id,count(*) transaction_count,sum(sale_price_idr) sales_value,sum(commission_amount_idr) commission FROM transactions GROUP BY 1),\na AS (SELECT g.agent_id,g.name,g.agency_id,g.experience_years,g.avg_rating,coalesce(lm.listing_count,0) listing_count,coalesce(lm.active_count,0) active_count,coalesce(lm.sold_count,0) sold_count,coalesce(im.inquiry_count,0) inquiry_count,coalesce(im.deal_count,0) deal_count,im.response_hours,coalesce(tm.transaction_count,0) transaction_count,coalesce(tm.sales_value,0) sales_value,coalesce(tm.commission,0) commission FROM agents g LEFT JOIN lm USING(agent_id) LEFT JOIN im USING(agent_id) LEFT JOIN tm USING(agent_id))\nSELECT agent_id,name,listing_count,transaction_count,sales_value,commission,rank() OVER(ORDER BY listing_count DESC) listing_rank,rank() OVER(ORDER BY transaction_count DESC) transaction_rank,rank() OVER(ORDER BY sales_value DESC) sales_rank,rank() OVER(ORDER BY commission DESC) commission_rank FROM a;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-29": {
+    "sql": "WITH lm AS (SELECT agent_id,count(*) listing_count,count(*) FILTER(WHERE status='active') active_count,count(*) FILTER(WHERE status='sold') sold_count FROM listings GROUP BY 1),\nim AS (SELECT agent_id,count(*) inquiry_count,count(*) FILTER(WHERE outcome='deal_closed') deal_count,avg(response_time_hours) response_hours FROM inquiries GROUP BY 1),\ntm AS (SELECT agent_id,count(*) transaction_count,sum(sale_price_idr) sales_value,sum(commission_amount_idr) commission FROM transactions GROUP BY 1),\na AS (SELECT g.agent_id,g.name,g.agency_id,g.experience_years,g.avg_rating,coalesce(lm.listing_count,0) listing_count,coalesce(lm.active_count,0) active_count,coalesce(lm.sold_count,0) sold_count,coalesce(im.inquiry_count,0) inquiry_count,coalesce(im.deal_count,0) deal_count,im.response_hours,coalesce(tm.transaction_count,0) transaction_count,coalesce(tm.sales_value,0) sales_value,coalesce(tm.commission,0) commission FROM agents g LEFT JOIN lm USING(agent_id) LEFT JOIN im USING(agent_id) LEFT JOIN tm USING(agent_id))\nSELECT CASE WHEN avg_rating>=4.5 THEN '>=4.5' ELSE '<4.5' END rating_band,count(*) agent_count,sum(inquiry_count) inquiry_count,sum(transaction_count) transaction_count,round(100.0*sum(deal_count)/nullif(sum(inquiry_count),0),2) deal_rate_pct,round(avg(transaction_count),2) transactions_per_agent FROM a GROUP BY 1;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-30": {
+    "sql": "WITH lm AS (SELECT agent_id,count(*) listing_count,count(*) FILTER(WHERE status='active') active_count,count(*) FILTER(WHERE status='sold') sold_count FROM listings GROUP BY 1),\nim AS (SELECT agent_id,count(*) inquiry_count,count(*) FILTER(WHERE outcome='deal_closed') deal_count,avg(response_time_hours) response_hours FROM inquiries GROUP BY 1),\ntm AS (SELECT agent_id,count(*) transaction_count,sum(sale_price_idr) sales_value,sum(commission_amount_idr) commission FROM transactions GROUP BY 1),\na AS (SELECT g.agent_id,g.name,g.agency_id,g.experience_years,g.avg_rating,coalesce(lm.listing_count,0) listing_count,coalesce(lm.active_count,0) active_count,coalesce(lm.sold_count,0) sold_count,coalesce(im.inquiry_count,0) inquiry_count,coalesce(im.deal_count,0) deal_count,im.response_hours,coalesce(tm.transaction_count,0) transaction_count,coalesce(tm.sales_value,0) sales_value,coalesce(tm.commission,0) commission FROM agents g LEFT JOIN lm USING(agent_id) LEFT JOIN im USING(agent_id) LEFT JOIN tm USING(agent_id))\nSELECT agent_id,name,listing_count,inquiry_count,round(100.0*sold_count/nullif(listing_count,0),2) sold_rate_pct,round(100.0*deal_count/nullif(inquiry_count,0),2) deal_rate_pct,round(sales_value/nullif(listing_count,0),2) sales_per_listing,CASE WHEN listing_count>=5 AND inquiry_count>=5 THEN 'sufficient' ELSE 'small_sample' END sample_flag FROM a;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-31": {
+    "sql": "WITH lm AS (SELECT agent_id,count(*) listing_count,count(*) FILTER(WHERE status='active') active_count,count(*) FILTER(WHERE status='sold') sold_count FROM listings GROUP BY 1),\nim AS (SELECT agent_id,count(*) inquiry_count,count(*) FILTER(WHERE outcome='deal_closed') deal_count,avg(response_time_hours) response_hours FROM inquiries GROUP BY 1),\ntm AS (SELECT agent_id,count(*) transaction_count,sum(sale_price_idr) sales_value,sum(commission_amount_idr) commission FROM transactions GROUP BY 1),\na AS (SELECT g.agent_id,g.name,g.agency_id,g.experience_years,g.avg_rating,coalesce(lm.listing_count,0) listing_count,coalesce(lm.active_count,0) active_count,coalesce(lm.sold_count,0) sold_count,coalesce(im.inquiry_count,0) inquiry_count,coalesce(im.deal_count,0) deal_count,im.response_hours,coalesce(tm.transaction_count,0) transaction_count,coalesce(tm.sales_value,0) sales_value,coalesce(tm.commission,0) commission FROM agents g LEFT JOIN lm USING(agent_id) LEFT JOIN im USING(agent_id) LEFT JOIN tm USING(agent_id))\nSELECT agent_id,name,active_count,transaction_count FROM a WHERE active_count>=5 AND transaction_count<3;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-32": {
+    "sql": "WITH lm AS (SELECT agent_id,count(*) listing_count,count(*) FILTER(WHERE status='active') active_count,count(*) FILTER(WHERE status='sold') sold_count FROM listings GROUP BY 1),\nim AS (SELECT agent_id,count(*) inquiry_count,count(*) FILTER(WHERE outcome='deal_closed') deal_count,avg(response_time_hours) response_hours FROM inquiries GROUP BY 1),\ntm AS (SELECT agent_id,count(*) transaction_count,sum(sale_price_idr) sales_value,sum(commission_amount_idr) commission FROM transactions GROUP BY 1),\na AS (SELECT g.agent_id,g.name,g.agency_id,g.experience_years,g.avg_rating,coalesce(lm.listing_count,0) listing_count,coalesce(lm.active_count,0) active_count,coalesce(lm.sold_count,0) sold_count,coalesce(im.inquiry_count,0) inquiry_count,coalesce(im.deal_count,0) deal_count,im.response_hours,coalesce(tm.transaction_count,0) transaction_count,coalesce(tm.sales_value,0) sales_value,coalesce(tm.commission,0) commission FROM agents g LEFT JOIN lm USING(agent_id) LEFT JOIN im USING(agent_id) LEFT JOIN tm USING(agent_id))\nSELECT agent_id,name,inquiry_count,deal_count,round(100.0*deal_count/inquiry_count,2) deal_rate_pct FROM a WHERE inquiry_count>=20 AND 100.0*deal_count/inquiry_count<10;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-33": {
+    "sql": "WITH lm AS (SELECT agent_id,count(*) listing_count,count(*) FILTER(WHERE status='active') active_count,count(*) FILTER(WHERE status='sold') sold_count FROM listings GROUP BY 1),\nim AS (SELECT agent_id,count(*) inquiry_count,count(*) FILTER(WHERE outcome='deal_closed') deal_count,avg(response_time_hours) response_hours FROM inquiries GROUP BY 1),\ntm AS (SELECT agent_id,count(*) transaction_count,sum(sale_price_idr) sales_value,sum(commission_amount_idr) commission FROM transactions GROUP BY 1),\na AS (SELECT g.agent_id,g.name,g.agency_id,g.experience_years,g.avg_rating,coalesce(lm.listing_count,0) listing_count,coalesce(lm.active_count,0) active_count,coalesce(lm.sold_count,0) sold_count,coalesce(im.inquiry_count,0) inquiry_count,coalesce(im.deal_count,0) deal_count,im.response_hours,coalesce(tm.transaction_count,0) transaction_count,coalesce(tm.sales_value,0) sales_value,coalesce(tm.commission,0) commission FROM agents g LEFT JOIN lm USING(agent_id) LEFT JOIN im USING(agent_id) LEFT JOIN tm USING(agent_id))\nSELECT count(*) agent_count,round(corr(experience_years,transaction_count)::numeric,2) experience_transactions_corr,round(corr(experience_years,sales_value)::numeric,2) experience_sales_corr,round(corr(experience_years,response_hours)::numeric,2) experience_response_corr FROM a;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-34": {
+    "sql": "WITH lm AS (SELECT agent_id,count(*) listing_count,count(*) FILTER(WHERE status='active') active_count,count(*) FILTER(WHERE status='sold') sold_count FROM listings GROUP BY 1),\nim AS (SELECT agent_id,count(*) inquiry_count,count(*) FILTER(WHERE outcome='deal_closed') deal_count,avg(response_time_hours) response_hours FROM inquiries GROUP BY 1),\ntm AS (SELECT agent_id,count(*) transaction_count,sum(sale_price_idr) sales_value,sum(commission_amount_idr) commission FROM transactions GROUP BY 1),\na AS (SELECT g.agent_id,g.name,g.agency_id,g.experience_years,g.avg_rating,coalesce(lm.listing_count,0) listing_count,coalesce(lm.active_count,0) active_count,coalesce(lm.sold_count,0) sold_count,coalesce(im.inquiry_count,0) inquiry_count,coalesce(im.deal_count,0) deal_count,im.response_hours,coalesce(tm.transaction_count,0) transaction_count,coalesce(tm.sales_value,0) sales_value,coalesce(tm.commission,0) commission FROM agents g LEFT JOIN lm USING(agent_id) LEFT JOIN im USING(agent_id) LEFT JOIN tm USING(agent_id)), ac AS (SELECT c.agency_id,c.name,c.type,c.founded_year,count(a.agent_id) agent_count,coalesce(sum(a.listing_count),0) listing_count,coalesce(sum(a.transaction_count),0) transaction_count,coalesce(sum(a.sales_value),0) sales_value,coalesce(sum(a.commission),0) commission FROM agencies c LEFT JOIN a USING(agency_id) GROUP BY c.agency_id,c.name,c.type,c.founded_year)\nSELECT agency_id,name,sales_value,commission FROM ac;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-35": {
+    "sql": "WITH lm AS (SELECT agent_id,count(*) listing_count,count(*) FILTER(WHERE status='active') active_count,count(*) FILTER(WHERE status='sold') sold_count FROM listings GROUP BY 1),\nim AS (SELECT agent_id,count(*) inquiry_count,count(*) FILTER(WHERE outcome='deal_closed') deal_count,avg(response_time_hours) response_hours FROM inquiries GROUP BY 1),\ntm AS (SELECT agent_id,count(*) transaction_count,sum(sale_price_idr) sales_value,sum(commission_amount_idr) commission FROM transactions GROUP BY 1),\na AS (SELECT g.agent_id,g.name,g.agency_id,g.experience_years,g.avg_rating,coalesce(lm.listing_count,0) listing_count,coalesce(lm.active_count,0) active_count,coalesce(lm.sold_count,0) sold_count,coalesce(im.inquiry_count,0) inquiry_count,coalesce(im.deal_count,0) deal_count,im.response_hours,coalesce(tm.transaction_count,0) transaction_count,coalesce(tm.sales_value,0) sales_value,coalesce(tm.commission,0) commission FROM agents g LEFT JOIN lm USING(agent_id) LEFT JOIN im USING(agent_id) LEFT JOIN tm USING(agent_id)), ac AS (SELECT c.agency_id,c.name,c.type,c.founded_year,count(a.agent_id) agent_count,coalesce(sum(a.listing_count),0) listing_count,coalesce(sum(a.transaction_count),0) transaction_count,coalesce(sum(a.sales_value),0) sales_value,coalesce(sum(a.commission),0) commission FROM agencies c LEFT JOIN a USING(agency_id) GROUP BY c.agency_id,c.name,c.type,c.founded_year)\nSELECT agency_id,name,agent_count,sales_value,round(corr(agent_count,sales_value) OVER()::numeric,2) team_sales_corr FROM ac;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-36": {
+    "sql": "WITH lm AS (SELECT agent_id,count(*) listing_count,count(*) FILTER(WHERE status='active') active_count,count(*) FILTER(WHERE status='sold') sold_count FROM listings GROUP BY 1),\nim AS (SELECT agent_id,count(*) inquiry_count,count(*) FILTER(WHERE outcome='deal_closed') deal_count,avg(response_time_hours) response_hours FROM inquiries GROUP BY 1),\ntm AS (SELECT agent_id,count(*) transaction_count,sum(sale_price_idr) sales_value,sum(commission_amount_idr) commission FROM transactions GROUP BY 1),\na AS (SELECT g.agent_id,g.name,g.agency_id,g.experience_years,g.avg_rating,coalesce(lm.listing_count,0) listing_count,coalesce(lm.active_count,0) active_count,coalesce(lm.sold_count,0) sold_count,coalesce(im.inquiry_count,0) inquiry_count,coalesce(im.deal_count,0) deal_count,im.response_hours,coalesce(tm.transaction_count,0) transaction_count,coalesce(tm.sales_value,0) sales_value,coalesce(tm.commission,0) commission FROM agents g LEFT JOIN lm USING(agent_id) LEFT JOIN im USING(agent_id) LEFT JOIN tm USING(agent_id)), ac AS (SELECT c.agency_id,c.name,c.type,c.founded_year,count(a.agent_id) agent_count,coalesce(sum(a.listing_count),0) listing_count,coalesce(sum(a.transaction_count),0) transaction_count,coalesce(sum(a.sales_value),0) sales_value,coalesce(sum(a.commission),0) commission FROM agencies c LEFT JOIN a USING(agency_id) GROUP BY c.agency_id,c.name,c.type,c.founded_year)\nSELECT type,sum(agent_count) agent_count,sum(listing_count) listing_count,sum(transaction_count) transaction_count,sum(sales_value) sales_value,sum(commission) commission FROM ac GROUP BY 1;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-37": {
+    "sql": "WITH lm AS (SELECT agent_id,count(*) listing_count,count(*) FILTER(WHERE status='active') active_count,count(*) FILTER(WHERE status='sold') sold_count FROM listings GROUP BY 1),\nim AS (SELECT agent_id,count(*) inquiry_count,count(*) FILTER(WHERE outcome='deal_closed') deal_count,avg(response_time_hours) response_hours FROM inquiries GROUP BY 1),\ntm AS (SELECT agent_id,count(*) transaction_count,sum(sale_price_idr) sales_value,sum(commission_amount_idr) commission FROM transactions GROUP BY 1),\na AS (SELECT g.agent_id,g.name,g.agency_id,g.experience_years,g.avg_rating,coalesce(lm.listing_count,0) listing_count,coalesce(lm.active_count,0) active_count,coalesce(lm.sold_count,0) sold_count,coalesce(im.inquiry_count,0) inquiry_count,coalesce(im.deal_count,0) deal_count,im.response_hours,coalesce(tm.transaction_count,0) transaction_count,coalesce(tm.sales_value,0) sales_value,coalesce(tm.commission,0) commission FROM agents g LEFT JOIN lm USING(agent_id) LEFT JOIN im USING(agent_id) LEFT JOIN tm USING(agent_id)), ac AS (SELECT c.agency_id,c.name,c.type,c.founded_year,count(a.agent_id) agent_count,coalesce(sum(a.listing_count),0) listing_count,coalesce(sum(a.transaction_count),0) transaction_count,coalesce(sum(a.sales_value),0) sales_value,coalesce(sum(a.commission),0) commission FROM agencies c LEFT JOIN a USING(agency_id) GROUP BY c.agency_id,c.name,c.type,c.founded_year)\nSELECT agency_id,name,2025-founded_year agency_age,sales_value,round(sales_value/nullif(agent_count,0),2) sales_per_agent,round(corr(2025-founded_year,sales_value) OVER()::numeric,2) age_sales_corr FROM ac;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-38": {
+    "sql": "WITH lm AS (SELECT agent_id,count(*) listing_count,count(*) FILTER(WHERE status='active') active_count,count(*) FILTER(WHERE status='sold') sold_count FROM listings GROUP BY 1),\nim AS (SELECT agent_id,count(*) inquiry_count,count(*) FILTER(WHERE outcome='deal_closed') deal_count,avg(response_time_hours) response_hours FROM inquiries GROUP BY 1),\ntm AS (SELECT agent_id,count(*) transaction_count,sum(sale_price_idr) sales_value,sum(commission_amount_idr) commission FROM transactions GROUP BY 1),\na AS (SELECT g.agent_id,g.name,g.agency_id,g.experience_years,g.avg_rating,coalesce(lm.listing_count,0) listing_count,coalesce(lm.active_count,0) active_count,coalesce(lm.sold_count,0) sold_count,coalesce(im.inquiry_count,0) inquiry_count,coalesce(im.deal_count,0) deal_count,im.response_hours,coalesce(tm.transaction_count,0) transaction_count,coalesce(tm.sales_value,0) sales_value,coalesce(tm.commission,0) commission FROM agents g LEFT JOIN lm USING(agent_id) LEFT JOIN im USING(agent_id) LEFT JOIN tm USING(agent_id)), ac AS (SELECT c.agency_id,c.name,c.type,c.founded_year,count(a.agent_id) agent_count,coalesce(sum(a.listing_count),0) listing_count,coalesce(sum(a.transaction_count),0) transaction_count,coalesce(sum(a.sales_value),0) sales_value,coalesce(sum(a.commission),0) commission FROM agencies c LEFT JOIN a USING(agency_id) GROUP BY c.agency_id,c.name,c.type,c.founded_year)\nSELECT agency_id,name,agent_count,sales_value,round(sales_value/nullif(agent_count,0),2) sales_per_agent FROM ac WHERE agent_count>=5 AND sales_value/agent_count<(SELECT sum(sales_value)/nullif(sum(agent_count),0) FROM ac);",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-39": {
+    "sql": "WITH lm AS (SELECT city,property_type,count(*) listing_count,count(*) FILTER(WHERE status='active') active_count,count(*) FILTER(WHERE status='sold') sold_count,percentile_cont(0.5) WITHIN GROUP(ORDER BY days_on_market) FILTER(WHERE status='sold') median_dom FROM listings GROUP BY 1,2),\nim AS (SELECT l.city,l.property_type,count(*) inquiry_count,count(*) FILTER(WHERE i.outcome='deal_closed') deal_count,avg(i.response_time_hours) response_hours FROM inquiries i JOIN listings l USING(listing_id) GROUP BY 1,2),\ntm AS (SELECT l.city,l.property_type,sum(t.sale_price_idr) sales_value FROM transactions t JOIN listings l USING(listing_id) GROUP BY 1,2),\ns AS (SELECT lm.*,coalesce(im.inquiry_count,0) inquiry_count,coalesce(im.deal_count,0) deal_count,im.response_hours,coalesce(tm.sales_value,0) sales_value FROM lm LEFT JOIN im USING(city,property_type) LEFT JOIN tm USING(city,property_type))\nSELECT city,property_type,listing_count,inquiry_count,round(median_dom::numeric,2) median_sold_dom,sales_value,round(((percent_rank() OVER(ORDER BY inquiry_count)+percent_rank() OVER(ORDER BY sales_value)+percent_rank() OVER(ORDER BY median_dom DESC))/3)::numeric,2) priority_score FROM s WHERE listing_count>=10 AND median_dom IS NOT NULL;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-40": {
+    "sql": "WITH lm AS (SELECT city,property_type,count(*) listing_count,count(*) FILTER(WHERE status='active') active_count,count(*) FILTER(WHERE status='sold') sold_count,percentile_cont(0.5) WITHIN GROUP(ORDER BY days_on_market) FILTER(WHERE status='sold') median_dom FROM listings GROUP BY 1,2),\nim AS (SELECT l.city,l.property_type,count(*) inquiry_count,count(*) FILTER(WHERE i.outcome='deal_closed') deal_count,avg(i.response_time_hours) response_hours FROM inquiries i JOIN listings l USING(listing_id) GROUP BY 1,2),\ntm AS (SELECT l.city,l.property_type,sum(t.sale_price_idr) sales_value FROM transactions t JOIN listings l USING(listing_id) GROUP BY 1,2),\ns AS (SELECT lm.*,coalesce(im.inquiry_count,0) inquiry_count,coalesce(im.deal_count,0) deal_count,im.response_hours,coalesce(tm.sales_value,0) sales_value FROM lm LEFT JOIN im USING(city,property_type) LEFT JOIN tm USING(city,property_type))\nSELECT city,sum(listing_count) listing_count,sum(inquiry_count) inquiry_count,sum(active_count) active_count,round(sum(inquiry_count)::numeric/nullif(sum(listing_count),0),2) inquiries_per_listing FROM s GROUP BY city HAVING sum(listing_count)>=10 ORDER BY inquiries_per_listing DESC,city LIMIT 5;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-41": {
+    "sql": "SELECT l.city,count(*) inquiry_count,round(avg(i.response_time_hours),2) mean_response_hours,round(100.0*count(*) FILTER(WHERE i.outcome='deal_closed')/count(*),2) deal_rate_pct FROM inquiries i JOIN listings l USING(listing_id) GROUP BY 1 HAVING count(*)>=20 AND avg(i.response_time_hours)>(SELECT avg(response_time_hours) FROM inquiries);",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-42": {
+    "sql": "SELECT count(*) inquiry_count,count(*) FILTER(WHERE outcome='no_response') no_response_count,round(100.0*count(*) FILTER(WHERE outcome='no_response')/count(*),2) no_response_pct,count(*) FILTER(WHERE outcome='deal_closed') closed_inquiry_count,(SELECT count(*) FROM transactions) transaction_count FROM inquiries;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-43": {
+    "sql": "WITH lm AS (SELECT city,property_type,count(*) listing_count,count(*) FILTER(WHERE status='active') active_count,count(*) FILTER(WHERE status='sold') sold_count,percentile_cont(0.5) WITHIN GROUP(ORDER BY days_on_market) FILTER(WHERE status='sold') median_dom FROM listings GROUP BY 1,2),\nim AS (SELECT l.city,l.property_type,count(*) inquiry_count,count(*) FILTER(WHERE i.outcome='deal_closed') deal_count,avg(i.response_time_hours) response_hours FROM inquiries i JOIN listings l USING(listing_id) GROUP BY 1,2),\ntm AS (SELECT l.city,l.property_type,sum(t.sale_price_idr) sales_value FROM transactions t JOIN listings l USING(listing_id) GROUP BY 1,2),\ns AS (SELECT lm.*,coalesce(im.inquiry_count,0) inquiry_count,coalesce(im.deal_count,0) deal_count,im.response_hours,coalesce(tm.sales_value,0) sales_value FROM lm LEFT JOIN im USING(city,property_type) LEFT JOIN tm USING(city,property_type))\nSELECT city,property_type,listing_count,active_count,inquiry_count,round(100.0*sold_count/listing_count,2) sold_rate_pct,round(inquiry_count::numeric/listing_count,2) inquiries_per_listing,sales_value FROM s WHERE listing_count>=10 AND 1.0*inquiry_count/listing_count>=2 AND 1.0*sold_count/listing_count>=0.5;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-44": {
+    "sql": "SELECT 'review_stale_inventory' action,count(*)::numeric evidence_value,'listings' unit FROM listings WHERE status='active' AND days_on_market>180 UNION ALL SELECT 'improve_no_response_followup',count(*),'inquiries' FROM inquiries WHERE outcome='no_response' UNION ALL SELECT 'review_large_discounts',count(*),'transactions' FROM transactions t JOIN listings l USING(listing_id) WHERE t.sale_price_idr<0.9*l.asking_price_idr UNION ALL SELECT 'reactivate_unseen_inventory',count(*),'listings' FROM listings l WHERE status='active' AND NOT EXISTS(SELECT 1 FROM inquiries i WHERE i.listing_id=l.listing_id) UNION ALL SELECT 'coach_slow_response',count(*),'inquiries' FROM inquiries WHERE response_time_hours>24;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-45": {
+    "sql": "SELECT 'agencies' table_name,count(*) row_count FROM agencies UNION ALL SELECT 'agents' table_name,count(*) row_count FROM agents UNION ALL SELECT 'listings' table_name,count(*) row_count FROM listings UNION ALL SELECT 'inquiries' table_name,count(*) row_count FROM inquiries UNION ALL SELECT 'transactions' table_name,count(*) row_count FROM transactions;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-46": {
+    "sql": "SELECT 'agencies' table_name,count(*)-count(DISTINCT agency_id) duplicate_count FROM agencies UNION ALL SELECT 'agents' table_name,count(*)-count(DISTINCT agent_id) duplicate_count FROM agents UNION ALL SELECT 'listings' table_name,count(*)-count(DISTINCT listing_id) duplicate_count FROM listings UNION ALL SELECT 'inquiries' table_name,count(*)-count(DISTINCT inquiry_id) duplicate_count FROM inquiries UNION ALL SELECT 'transactions' table_name,count(*)-count(DISTINCT trx_id) duplicate_count FROM transactions;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-47": {
+    "sql": "SELECT 'agents.agency_id' relationship,count(*) orphan_count FROM agents x LEFT JOIN agencies p ON x.agency_id=p.agency_id WHERE p.agency_id IS NULL UNION ALL SELECT 'listings.agent_id' relationship,count(*) orphan_count FROM listings x LEFT JOIN agents p ON x.agent_id=p.agent_id WHERE p.agent_id IS NULL UNION ALL SELECT 'inquiries.listing_id' relationship,count(*) orphan_count FROM inquiries x LEFT JOIN listings p ON x.listing_id=p.listing_id WHERE p.listing_id IS NULL UNION ALL SELECT 'inquiries.agent_id' relationship,count(*) orphan_count FROM inquiries x LEFT JOIN agents p ON x.agent_id=p.agent_id WHERE p.agent_id IS NULL UNION ALL SELECT 'transactions.listing_id' relationship,count(*) orphan_count FROM transactions x LEFT JOIN listings p ON x.listing_id=p.listing_id WHERE p.listing_id IS NULL UNION ALL SELECT 'transactions.agent_id' relationship,count(*) orphan_count FROM transactions x LEFT JOIN agents p ON x.agent_id=p.agent_id WHERE p.agent_id IS NULL;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-48": {
+    "sql": "SELECT 'sold_without_transaction' issue,count(*) issue_count FROM listings l WHERE status='sold' AND NOT EXISTS(SELECT 1 FROM transactions t WHERE t.listing_id=l.listing_id) UNION ALL SELECT 'transaction_not_sold',count(*) FROM transactions t JOIN listings l USING(listing_id) WHERE l.status<>'sold';",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-49": {
+    "sql": "SELECT count(*) mismatch_count FROM transactions WHERE abs(commission_amount_idr-sale_price_idr*commission_rate)>1;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-50": {
+    "sql": "SELECT property_type,count(*) listing_count,count(*) FILTER(WHERE land_area_sqm IS NULL) missing_count,round(100.0*count(*) FILTER(WHERE land_area_sqm IS NULL)/count(*),2) missing_pct FROM listings GROUP BY 1;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-51": {
+    "sql": "SELECT 'listings' event_type,min(listed_date) first_date,max(listed_date) last_date FROM listings UNION ALL SELECT 'inquiries' event_type,min(inquiry_date) first_date,max(inquiry_date) last_date FROM inquiries UNION ALL SELECT 'transactions' event_type,min(transaction_date) first_date,max(transaction_date) last_date FROM transactions;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-52": {
+    "sql": "SELECT l.listing_id,l.city,l.property_type,l.status FROM listings l WHERE NOT EXISTS(SELECT 1 FROM inquiries i WHERE i.listing_id=l.listing_id);",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-53": {
+    "sql": "SELECT a.agent_id,a.name FROM agents a WHERE NOT EXISTS(SELECT 1 FROM transactions t WHERE t.agent_id=a.agent_id);",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-54": {
+    "sql": "SELECT a.agent_id,a.active_listings reported_active,count(l.listing_id) FILTER(WHERE l.status='active') computed_active,a.active_listings-count(l.listing_id) FILTER(WHERE l.status='active') difference FROM agents a LEFT JOIN listings l USING(agent_id) GROUP BY a.agent_id,a.active_listings;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-55": {
+    "sql": "SELECT c.agency_id,c.total_agents reported_agents,count(a.agent_id) computed_agents,c.total_agents-count(a.agent_id) difference FROM agencies c LEFT JOIN agents a USING(agency_id) GROUP BY c.agency_id,c.total_agents;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-56": {
+    "sql": "SELECT city,property_type,count(*) listing_count,round(percentile_cont(0.5) WITHIN GROUP(ORDER BY asking_price_idr/nullif(size_sqm,0))::numeric,2) median_price_per_sqm FROM listings GROUP BY 1,2;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-57": {
+    "sql": "WITH x AS (SELECT listing_id,city,asking_price_idr,row_number() OVER(PARTITION BY city ORDER BY asking_price_idr DESC,listing_id) price_rank FROM listings) SELECT * FROM x WHERE price_rank<=3;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-58": {
+    "sql": "WITH m AS (SELECT date_trunc('month',transaction_date)::date AS month,sum(sale_price_idr) sales_value FROM transactions GROUP BY 1),x AS (SELECT *,lag(sales_value) OVER(ORDER BY month) previous_sales FROM m) SELECT *,round(100.0*(sales_value-previous_sales)/nullif(previous_sales,0),2) growth_pct FROM x;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-59": {
+    "sql": "WITH m AS (SELECT date_trunc('month',transaction_date)::date AS month,sum(sale_price_idr) sales_value FROM transactions GROUP BY 1) SELECT month,sales_value,sum(sales_value) OVER(PARTITION BY extract(year FROM month) ORDER BY month ROWS UNBOUNDED PRECEDING) cumulative_sales FROM m;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-60": {
+    "sql": "WITH m AS (SELECT date_trunc('month',transaction_date)::date AS month,sum(sale_price_idr) sales_value FROM transactions GROUP BY 1) SELECT month,sales_value,round(avg(sales_value) OVER(ORDER BY month ROWS BETWEEN 2 PRECEDING AND CURRENT ROW),2) moving_average FROM m;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-61": {
+    "sql": "WITH m AS (SELECT date_trunc('month',transaction_date)::date AS month,agent_id,sum(sale_price_idr) sales_value FROM transactions GROUP BY 1,2),r AS (SELECT *,rank() OVER(PARTITION BY month ORDER BY sales_value DESC) sales_rank FROM m) SELECT * FROM r WHERE sales_rank=1;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-62": {
+    "sql": "WITH a AS (SELECT agent_id,sum(sale_price_idr) sales_value FROM transactions GROUP BY 1),r AS (SELECT *,row_number() OVER(ORDER BY sales_value DESC,agent_id) rn FROM a) SELECT sum(sales_value) FILTER(WHERE rn<=5) top_five_sales,sum(sales_value) total_sales,round(100.0*sum(sales_value) FILTER(WHERE rn<=5)/sum(sales_value),2) top_five_share_pct FROM r;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-63": {
+    "sql": "SELECT CASE WHEN response_time_hours IS NULL THEN 'unknown' WHEN response_time_hours<=1 THEN '<=1h' WHEN response_time_hours<=6 THEN '1-6h' WHEN response_time_hours<=24 THEN '6-24h' ELSE '>24h' END response_band,count(*) inquiry_count,round(100.0*count(*) FILTER(WHERE outcome='deal_closed')/count(*),2) deal_rate_pct FROM inquiries GROUP BY 1;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-64": {
+    "sql": "SELECT extract(isodow FROM inquiry_date)::integer iso_weekday,count(*) inquiry_count,round(avg(response_time_hours),2) mean_response_hours FROM inquiries GROUP BY 1;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-65": {
+    "sql": "SELECT l.listing_id,l.listed_date,min(i.inquiry_date) first_inquiry_date,min(i.inquiry_date)-l.listed_date days_to_first_inquiry FROM listings l JOIN inquiries i USING(listing_id) GROUP BY l.listing_id,l.listed_date;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-66": {
+    "sql": "SELECT CASE WHEN i.inquiry_date<=t.transaction_date THEN 'before_or_on_sale' ELSE 'after_sale' END timing,count(*) inquiry_count FROM inquiries i JOIN transactions t USING(listing_id) GROUP BY 1;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-67": {
+    "sql": "SELECT l.listing_id,l.days_on_market,t.transaction_date-l.listed_date elapsed_days,l.days_on_market-(t.transaction_date-l.listed_date) difference_days FROM listings l JOIN transactions t USING(listing_id);",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-68": {
+    "sql": "SELECT l.property_type,t.payment_method,count(*) transaction_count,round(100.0*count(*)/sum(count(*)) OVER(PARTITION BY l.property_type),2) share_pct FROM transactions t JOIN listings l USING(listing_id) GROUP BY 1,2;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-69": {
+    "sql": "SELECT t.payment_method,count(*) transaction_count,round(avg(100.0*t.sale_price_idr/nullif(l.asking_price_idr,0)),2) realization_pct FROM transactions t JOIN listings l USING(listing_id) GROUP BY 1;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-70": {
+    "sql": "WITH x AS (SELECT *,ntile(4) OVER(ORDER BY asking_price_idr,listing_id) price_quartile FROM listings) SELECT price_quartile,count(*) listing_count,min(asking_price_idr) min_price,max(asking_price_idr) max_price,round(100.0*count(*) FILTER(WHERE status='sold')/count(*),2) sold_rate_pct FROM x GROUP BY 1;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-71": {
+    "sql": "WITH i AS (SELECT listing_id,count(*) inquiry_count FROM inquiries GROUP BY 1),t AS (SELECT listing_id,sum(sale_price_idr) sales_value FROM transactions GROUP BY 1) SELECT l.listing_id,coalesce(i.inquiry_count,0) inquiry_count,coalesce(t.sales_value,0) sales_value FROM listings l LEFT JOIN i USING(listing_id) LEFT JOIN t USING(listing_id);",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-72": {
+    "sql": "SELECT a.agent_id,a.name,count(DISTINCT l.city) city_count FROM agents a LEFT JOIN listings l USING(agent_id) GROUP BY a.agent_id,a.name;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-73": {
+    "sql": "SELECT 'inquiries' event_type,count(*) mismatch_count FROM inquiries i JOIN listings l USING(listing_id) WHERE i.agent_id<>l.agent_id UNION ALL SELECT 'transactions',count(*) FROM transactions t JOIN listings l USING(listing_id) WHERE t.agent_id<>l.agent_id;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-74": {
+    "sql": "WITH lm AS (SELECT agent_id,count(*) listing_count,count(*) FILTER(WHERE status='active') active_count,count(*) FILTER(WHERE status='sold') sold_count FROM listings GROUP BY 1),\nim AS (SELECT agent_id,count(*) inquiry_count,count(*) FILTER(WHERE outcome='deal_closed') deal_count,avg(response_time_hours) response_hours FROM inquiries GROUP BY 1),\ntm AS (SELECT agent_id,count(*) transaction_count,sum(sale_price_idr) sales_value,sum(commission_amount_idr) commission FROM transactions GROUP BY 1),\na AS (SELECT g.agent_id,g.name,g.agency_id,g.experience_years,g.avg_rating,coalesce(lm.listing_count,0) listing_count,coalesce(lm.active_count,0) active_count,coalesce(lm.sold_count,0) sold_count,coalesce(im.inquiry_count,0) inquiry_count,coalesce(im.deal_count,0) deal_count,im.response_hours,coalesce(tm.transaction_count,0) transaction_count,coalesce(tm.sales_value,0) sales_value,coalesce(tm.commission,0) commission FROM agents g LEFT JOIN lm USING(agent_id) LEFT JOIN im USING(agent_id) LEFT JOIN tm USING(agent_id))\nSELECT agency_id,agent_id,name,sales_value,dense_rank() OVER(PARTITION BY agency_id ORDER BY sales_value DESC) agency_sales_rank FROM a;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  },
+  "GL-75": {
+    "sql": "SELECT (SELECT count(*) FROM listings) listing_count,(SELECT round(100.0*count(*) FILTER(WHERE status='sold')/count(*),2) FROM listings) sold_rate_pct,(SELECT count(*) FROM inquiries) inquiry_count,(SELECT round(100.0*count(*) FILTER(WHERE outcome='deal_closed')/count(*),2) FROM inquiries) inquiry_deal_rate_pct,(SELECT sum(sale_price_idr) FROM transactions) sales_value_idr,(SELECT sum(commission_amount_idr) FROM transactions) commission_idr;",
+    "policy": {
+      "compare_column_names": true,
+      "order_matters": false
+    }
+  }
+}
