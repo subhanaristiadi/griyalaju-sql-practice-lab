@@ -12,7 +12,7 @@
 
 ## Architecture
 
-GitHub Pages serves only the frontend. A Python/Flask API runs on Render and connects to Neon over TLS using `griyalaju_reader`, a dedicated SELECT-only role. The `griyalaju` database is separate from existing databases in the `datalaju-sql-practice-lab` Neon project. Both Neon and Render use the requested second accounts.
+GitHub Pages serves only the frontend. A Python/Flask API runs on Render and connects to Neon over TLS using `griyalaju_reader`, a dedicated SELECT-only role. The `griyalaju` database lives in its own `griyalaju-sql-practice-lab` Neon project (`frosty-sun-73374595`), on the `production` branch. Both Neon and Render use the requested second accounts.
 
 | Table | Rows |
 | --- | ---: |
